@@ -1,0 +1,1277 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>모여공간 | 공간 대여 개선 시안</title>
+<style>
+  :root { --ink: #17212b; --sub: #586573; --line: #dde2e8; --soft: #f1f4f8; --main: #2456c9; --main-soft: #e8eefb; --good: #17693f; --good-soft: #e4f3ea; --bad: #b3261e; --cols: 5; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #fff; color: var(--ink); font-family: Pretendard, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif; line-height: 1.5; word-break: keep-all; }
+  button, input, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 3px solid #8fb0f5; outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .concept { padding: 4px 20px; background: var(--ink); color: #fff; font-size: 13px; text-align: center; }
+  header { position: sticky; top: 0; z-index: 10; border-bottom: 1px solid var(--line); background: #fff; }
+  .bar, main, .wrap { max-width: 1760px; margin: 0 auto; padding: 0 40px; }
+  #page-space, .done { max-width: 1040px; margin-left: auto; margin-right: auto; }
+  .bar { display: grid; grid-template-columns: 1fr minmax(0, 620px) 1fr; align-items: center; gap: 24px; min-height: 60px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .menu > button svg, .search > button svg { display: block; margin: 0 auto; }
+  .menu { position: relative; }
+  .menu > button { width: 44px; height: 44px; border: 0; background: none; }
+  .menu-list { position: absolute; top: 48px; left: 0; z-index: 20; width: 200px; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(23, 33, 43, .14); }
+  .menu-list button { display: block; width: 100%; min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: none; text-align: left; font-size: 15px; }
+  .menu-list button:hover { background: var(--soft); }
+  .search { position: relative; display: flex; align-items: center; height: 44px; padding: 0 6px 0 20px; border: 1.5px solid var(--main); border-radius: 24px; }
+  .search input { flex: 1; min-width: 0; height: 100%; border: 0; background: none; font-size: 16px; outline: none; }
+  .search:focus-within { outline: 3px solid #8fb0f5; outline-offset: 1px; }
+  .search > button { flex: none; width: 42px; height: 42px; padding: 0; border: 0; background: none; color: var(--main); }
+  .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  .logo { white-space: nowrap; min-height: 44px; padding: 0; border: 0; background: none; font-size: 20px; font-weight: 800; color: var(--main); }
+  .account { display: flex; justify-content: flex-end; align-items: center; gap: 10px; font-size: 14px; }
+  .line-button { min-height: 44px; padding: 0 16px; border: 1px solid var(--main); border-radius: 8px; background: #fff; color: var(--main); font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .user { white-space: nowrap; font-size: 15px; }
+  .plain-button { min-height: 44px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--sub); font-size: 15px; font-weight: 700; white-space: nowrap; }
+  .plain-button:hover { background: var(--soft); }
+  .solid:disabled { background: #b9c2cc; cursor: not-allowed; }
+  .solid { min-height: 50px; padding: 0 24px; border: 0; border-radius: 8px; background: var(--main); color: #fff; font-weight: 700; font-size: 16px; }
+  main { padding-top: 24px; padding-bottom: 60px; }
+  h1 { margin: 0 0 16px; font-size: 24px; line-height: 1.3; }
+  h2 { margin: 0; font-size: 18px; }
+  .error { margin: 8px 0 0; color: var(--bad); font-size: 14px; font-weight: 600; }
+
+  /* 조건: 한 화면에서 한 번에 */
+  .conditions { border-bottom: 1px solid var(--line); scroll-margin-top: 60px; }
+  .conditions .wrap { padding-top: 8px; padding-bottom: 8px; }
+  .panel { padding: 20px; border: 1px solid var(--line); border-radius: 12px; }
+  .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .fields { display: contents; }
+  .order { flex: none; display: flex; gap: 8px; }
+  .order button, .order select { height: 44px; border: 1px solid #b9c2cc; border-radius: 8px; background: #fff; font-size: 15px; font-weight: 700; }
+  .order button { display: flex; align-items: center; gap: 6px; padding: 0 14px; white-space: nowrap; }
+  .order button.active { border-color: var(--main); background: var(--main-soft); color: var(--main); }
+  .order select { width: 116px; padding: 0 8px; }
+  /* 이름표를 칸 안에 넣어 높이를 줄인다 */
+  .box { position: relative; display: flex; align-items: center; height: 44px; border: 1px solid #b9c2cc; border-radius: 8px; background: #fff; }
+  .box:focus-within { border-color: var(--main); }
+  .box:has(> :focus-visible) { outline: 3px solid #8fb0f5; outline-offset: 1px; }
+  .box > :focus-visible { outline: none; }
+  .box .label { flex: none; margin: 0; padding: 0 4px 0 12px; color: var(--sub); }
+  .box > input, .box > select { flex: 1; min-width: 0; width: 100%; height: 42px; padding: 0 8px; border: 0; border-radius: 8px; background: none; font-size: 15px; }
+  .box .stepper { height: 42px; border: 0; }
+  .box .stepper button { width: 40px; height: 42px; }
+  .box .stepper output { min-width: 40px; }
+  .region { flex: 2 1 150px; }
+  .when, .when .label, input[type=date] { cursor: pointer; }
+  .when { flex: 1 1 180px; }
+  .time { flex: 1.2 1 225px; }
+  .people { flex: none; }
+  /* 값을 고른 칸은 필터 버튼과 같은 파란색으로 */
+  .box.set { border-color: var(--main); background: var(--main-soft); }
+  .box.set .label, .box.set input, .box.set select, .box.set output { color: var(--main); font-weight: 700; }
+  .reset { flex: none; min-height: 44px; margin-left: auto; padding: 0 14px; border: 0; border-radius: 8px; background: none; color: var(--main); font-size: 15px; font-weight: 700; }
+  .reset:hover:not(:disabled) { background: var(--main-soft); }
+  .reset:disabled { color: #8a95a1; font-weight: 500; cursor: default; }
+  .tip { margin: 8px 0 0; font-size: 14px; color: var(--sub); }
+  .suggest { position: absolute; top: calc(100% + 4px); left: 0; right: 0; z-index: 10; max-height: 312px; overflow-y: auto; padding: 6px; border: 1px solid var(--line); border-radius: 10px; background: #fff; box-shadow: 0 8px 24px rgba(23, 33, 43, .14); }
+  .suggest button { display: block; width: 100%; min-height: 44px; padding: 0 10px; border: 0; border-radius: 6px; background: none; text-align: left; font-size: 15px; }
+  .suggest.grouped { display: flex; flex-wrap: wrap; gap: 6px; max-height: min(460px, 70vh); padding: 14px; }
+  .suggest.grouped b { width: 100%; font-size: 13px; color: var(--sub); }
+  .suggest.grouped button + b { margin-top: 8px; }
+  .suggest.grouped button { width: auto; min-height: 40px; padding: 0 14px; border: 1px solid var(--line); border-radius: 20px; }
+  .suggest button:hover, .suggest button:focus { background: var(--main-soft); }
+  .label { display: block; margin-bottom: 4px; font-size: 13px; font-weight: 700; }
+  .book input { width: 100%; height: 48px; padding: 0 12px; border: 1px solid #b9c2cc; border-radius: 8px; background: #fff; font-size: 16px; }
+  .stepper { display: inline-flex; align-items: center; height: 48px; border: 1px solid #b9c2cc; border-radius: 8px; }
+  .stepper button { width: 46px; height: 46px; border: 0; background: none; font-size: 22px; }
+  .stepper button:disabled { color: #b9c2cc; cursor: default; }
+  .stepper output { min-width: 48px; text-align: center; font-weight: 700; }
+  /* 고른 조건: 한 줄 요약 */
+  .summary { display: none; align-items: center; gap: 8px; margin-top: 8px; }
+  .summary p { flex: 1; min-width: 0; margin: 0; padding: 0 14px; border-radius: 8px; background: var(--main-soft); line-height: 44px; font-size: 14px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .promo { display: flex; align-items: center; gap: 12px; padding: 0 8px 0 20px; border-radius: 8px; background: #dcefe6; }
+  .promo button { min-height: 48px; border: 0; background: none; font-weight: 700; text-align: left; }
+  .promo #promo-go { flex: 1; min-width: 0; padding: 0; }
+  .promo #promo-close { width: 44px; padding: 0; text-align: center; }
+
+  /* 광고: 한 줄 */
+  .ads { margin-top: 24px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+  .ads h2 { margin-bottom: 12px; }
+  .ads-row { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 20px; }
+  .ads-row .card:nth-child(n+6), .ads-row .card:nth-child(n+6) { display: none; }
+  .art { position: relative; }
+  .tag { position: absolute; left: 8px; top: 8px; padding: 2px 8px; border-radius: 4px; background: var(--ink); color: #fff; font-size: 12px; font-weight: 700; }
+  .result-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 24px 0 12px; }
+  .sort-note { margin: -6px 0 14px; font-size: 14px; color: var(--sub); }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 16px; }
+  .chips button { min-height: 40px; padding: 0 12px; border: 1px solid var(--main); border-radius: 20px; background: var(--main-soft); color: var(--main); font-size: 14px; font-weight: 700; }
+  .chips .clear { border-color: transparent; background: none; color: var(--sub); text-decoration: underline; }
+  #filter { width: min(560px, calc(100vw - 32px)); max-height: calc(100dvh - 32px); padding: 0; }
+  #filter[open] { display: flex; flex-direction: column; }
+  .filter-body { overflow-y: auto; padding: 24px 24px 8px; }
+  .filter-body h3 { margin: 22px 0 8px; font-size: 15px; }
+  .filter-body h3 small { font-weight: 500; color: var(--sub); }
+  .won { display: grid; grid-template-columns: 1fr auto 1fr auto; align-items: center; gap: 8px; }
+  .won input { width: 100%; height: 48px; padding: 0 12px; border: 1px solid #b9c2cc; border-radius: 8px; font-size: 16px; text-align: right; }
+  .checks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .checks label { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; font-size: 14px; line-height: 1.25; cursor: pointer; }
+  .checks label:has(input:checked) { border-color: var(--main); background: var(--main-soft); color: var(--main); font-weight: 700; }
+  .checks input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--main); }
+  .filter-foot { display: flex; gap: 8px; padding: 14px 24px; border-top: 1px solid var(--line); }
+  .filter-foot .solid { flex: 1; }
+  .cards { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 28px 20px; }
+  .card { display: block; align-self: start; width: 100%; padding: 0; border: 0; background: none; text-align: left; }
+  .art { display: block; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: var(--soft); }
+  .art svg { display: block; width: 100%; height: 100%; }
+  .card:hover .name { text-decoration: underline; }
+  .name { display: block; margin-top: 10px; font-size: 17px; font-weight: 700; line-height: 1.35; }
+  .meta { display: block; font-size: 14px; color: var(--sub); }
+  .price { display: block; margin-top: 4px; font-size: 18px; font-weight: 800; }
+  .price small { font-size: 14px; font-weight: 500; color: var(--sub); }
+  .extra { display: block; font-size: 14px; }
+  .free { display: block; margin-top: 2px; font-size: 14px; font-weight: 700; color: var(--good); }
+  .free.late { color: var(--sub); }
+  .empty { padding: 36px 20px; border-radius: 12px; background: var(--soft); text-align: center; }
+  .empty p { margin: 0 0 14px; }
+
+  /* 상세 */
+  .back { min-height: 44px; margin-bottom: 8px; padding: 0; border: 0; background: none; color: var(--main); font-weight: 700; }
+  .detail { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 12px 32px; align-items: start; }
+  .book { grid-column: 2; grid-row: 1 / span 2; }
+  .detail h1 { margin: 16px 0 2px; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; margin: 16px 0; border-top: 1px solid var(--line); }
+  .facts div { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .facts dt { font-size: 13px; color: var(--sub); }
+  .facts dd { margin: 0; font-weight: 700; font-size: 15px; }
+  details { border-bottom: 1px solid var(--line); }
+  summary { display: flex; justify-content: space-between; align-items: center; min-height: 54px; font-weight: 700; cursor: pointer; list-style: none; }
+  summary::-webkit-details-marker { display: none; }
+  summary::after { content: "펼치기"; font-size: 14px; font-weight: 500; color: var(--main); }
+  details[open] summary::after { content: "접기"; }
+  details p, details ul { margin: 0 0 16px; padding: 0; font-size: 15px; }
+  details ul { padding-left: 20px; }
+  .book { padding: 20px; border: 1px solid var(--line); border-radius: 12px; }
+  .book h2 { margin-bottom: 14px; }
+  .block { margin-top: 18px; }
+  .slots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .slot { min-height: 48px; padding: 0; border: 1px solid #b9c2cc; border-radius: 8px; background: #fff; font-size: 15px; line-height: 1.25; }
+  .slot small { display: block; font-size: 12px; }
+  .slot:disabled { border-color: var(--soft); background: #e6eaef; color: var(--sub); cursor: not-allowed; }
+  .slot.on { border-color: var(--main); background: var(--main); color: #fff; }
+  .hint { margin: 6px 0 0; font-size: 14px; color: var(--sub); }
+  .bill { margin: 18px 0 0; padding-top: 14px; border-top: 1px solid var(--line); font-size: 15px; }
+  .bill div { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; }
+  .bill dd { margin: 0; text-align: right; }
+  .bill .total { margin-top: 6px; font-size: 18px; font-weight: 800; }
+  .cancel { margin: 14px 0 0; padding: 12px 14px; border-radius: 8px; background: var(--good-soft); color: var(--good); font-weight: 700; font-size: 15px; }
+  .cancel.late { background: var(--soft); color: var(--ink); }
+  .bottom { position: sticky; bottom: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-top: 28px; padding: 12px 0; border-top: 1px solid var(--line); background: #fff; }
+  .bottom p { margin: 0; font-size: 14px; color: var(--sub); }
+  .bottom b { display: block; font-size: 19px; color: var(--ink); }
+
+  dialog { width: min(420px, calc(100vw - 32px)); padding: 24px; border: 0; border-radius: 14px; color: var(--ink); }
+  dialog::backdrop { background: rgba(23, 33, 43, .55); }
+  dialog p { margin: 8px 0 16px; font-size: 15px; }
+  .help h3 { margin: 18px 0 4px; font-size: 15px; }
+  .help ol { margin: 10px 0 0; padding-left: 20px; font-size: 15px; }
+  .help li + li { margin-top: 6px; }
+  .help details p { margin: 0 0 14px; }
+  .help .solid { width: 100%; margin-top: 18px; }
+  .two { display: flex; gap: 8px; margin-top: 20px; }
+  .two button { flex: 1; min-height: 50px; padding: 0 8px; }
+  .two .solid { flex: 2; }
+  .rows { margin: 14px 0 0; font-size: 15px; }
+  .rows div { display: grid; grid-template-columns: 76px 1fr; padding: 4px 0; }
+  .rows dt { color: var(--sub); }
+  .rows dd { margin: 0; font-weight: 600; }
+  .my { max-width: 760px; margin: 0 auto; }
+  .my h2 { margin: 28px 0 12px; }
+  .booking { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 18px; padding: 16px; border: 1px solid var(--line); border-radius: 12px; }
+  .booking + .booking { margin-top: 12px; }
+  .booking .art { align-self: start; }
+  .booking h3 { display: inline; margin: 0; font-size: 17px; }
+  .state { display: inline-block; margin-right: 8px; padding: 2px 10px; border-radius: 20px; background: var(--good-soft); color: var(--good); font-size: 13px; font-weight: 700; vertical-align: 1px; }
+  .state.done-state { background: var(--soft); color: var(--sub); }
+  .state.off { background: #fbe6e4; color: var(--bad); }
+  .booking .rows { margin-top: 8px; }
+  .booking .rows div { padding: 2px 0; }
+  .booking .two { margin-top: 12px; }
+  .booking .two button { flex: 0 1 auto; min-height: 44px; padding: 0 16px; }
+  .danger { border: 1px solid var(--bad); border-radius: 8px; background: #fff; color: var(--bad); font-weight: 700; font-size: 15px; }
+  .danger.fill { flex: 2; background: var(--bad); color: #fff; }
+  .none { margin: 0; padding: 20px; border-radius: 12px; background: var(--soft); color: var(--sub); font-size: 15px; }
+  .done { max-width: 480px; margin: 20px auto; }
+
+  @media (max-width: 1400px) { :root { --cols: 4; } .ads-row .card:nth-child(n+5) { display: none; } }
+  @media (max-width: 1100px) {
+    :root { --cols: 3; }
+    .ads-row .card:nth-child(n+4) { display: none; }
+    .bar, main, .wrap { padding-left: 24px; padding-right: 24px; }
+  }
+  @media (max-width: 800px) {
+    :root { --cols: 2; }
+    .ads-row { display: flex; align-items: flex-start; gap: 12px; overflow-x: auto; padding-bottom: 6px; }
+    .ads-row .card:nth-child(n) { display: block; flex: 0 0 200px; }
+    .bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; min-height: 56px; }
+    .brand { gap: 0; }
+    /* 로그인하면 아이디·마이페이지·로그아웃이 윗줄로 간다. 목록을 내리면 윗줄은 올라가고 검색 줄만 고정된다 */
+    .bar.logged { grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; padding-bottom: 6px; }
+    .bar.logged .account { grid-column: 1 / -1; order: -1; height: 48px; border-bottom: 1px solid var(--line); }
+    .bar.logged .brand, .bar.logged .search { margin-top: 6px; }
+    .bar.logged .user { margin-right: auto; }
+    .bar.logged .account .line-button { min-height: 40px; }
+    header:has(.logged) { top: -48px; }
+    .region { flex-basis: 100%; }
+    .when, .time { flex: 1 1 240px; }
+    .collapsed .fields { display: none; }
+    .summary { display: flex; }
+    #panel { order: 3; }
+    .detail { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 20px; }
+    .book { grid-column: auto; grid-row: auto; }
+    .detail .more { order: 3; }
+  }
+  @media (max-width: 520px) {
+    .booking { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .booking .two button { flex: 1; }
+    :root { --cols: 1; }
+    .checks { grid-template-columns: 1fr 1fr; }
+    .order { flex: 1 1 100%; }
+    .order button, .order select { flex: 1; width: auto; justify-content: center; }
+    .menu > button { width: 40px; }
+    .logo { font-size: 17px; }
+    .search { padding: 0 0 0 12px; }
+    .search > button { width: 36px; }
+    .account .line-button { padding: 0 10px; font-size: 14px; }
+    /* 검색할 때는 검색창이 한 줄 전체를 쓴다 */
+    .bar:has(.search:focus-within) { grid-template-columns: minmax(0, 1fr); }
+    .bar:has(.search:focus-within) .brand, .bar:not(.logged):has(.search:focus-within) .account { display: none; }
+    .filter-body { padding: 20px 16px 8px; }
+    .filter-foot { padding: 12px 16px; }
+    .bar, main, .wrap { padding-left: 16px; padding-right: 16px; }
+    .kinds .wrap { display: block; padding-top: 10px; }
+    .switch { width: max-content; }
+    h1 { font-size: 22px; }
+    .book { padding: 16px; }
+    .summary p { padding: 0 10px; font-size: 13px; letter-spacing: -.3px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="concept">공간 대여 서비스의 불편한 점을 개선한 수업용 시안입니다. 실제로 예약되지 않습니다.</div>
+
+<header>
+  <div class="bar">
+    <div class="brand">
+      <div class="menu">
+        <button type="button" id="menu-button" aria-label="메뉴" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 5h18M2 11h18M2 17h18"/></svg></button>
+        <div class="menu-list" id="menu-list" hidden>
+          <button type="button" id="m-guide">이용 안내</button>
+          <button type="button" id="m-help">고객센터</button>
+        </div>
+      </div>
+      <button type="button" class="logo" id="logo" aria-label="모여공간 홈으로">모여공간</button>
+    </div>
+    <form class="search" id="search" role="search">
+      <input id="q-text" type="text" autocomplete="off" placeholder="필요한 시설 검색 (예: 파티룸, 피아노, 오븐)" aria-label="필요한 시설 검색">
+      <button type="button" id="text-clear" aria-label="검색어 지우기" hidden><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="#17212b" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 3l12 12M15 3L3 15"/></svg></button>
+      <button type="submit" aria-label="검색"><svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="9.5" cy="9.5" r="6.5"/><path d="M14.5 14.5L20 20"/></svg></button>
+      <div class="suggest" id="text-suggest" role="group" aria-label="시설 추천 검색어" hidden></div>
+    </form>
+    <div class="account">
+      <span class="user" id="user" hidden><b id="user-id"></b>님</span>
+      <button type="button" class="line-button" id="my-top" hidden>마이페이지</button>
+      <button type="button" class="plain-button" id="logout" hidden>로그아웃</button>
+      <button type="button" class="line-button" id="login-top">로그인</button>
+    </div>
+  </div>
+</header>
+
+<div id="tools">
+  <div class="conditions" id="conditions">
+    <div class="wrap">
+      <div class="row">
+      <div class="order">
+        <button type="button" id="filter-open"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M1 5h7M13 5h4M1 13h3M9 13h8"/><circle cx="10.500" cy="5" r="2.300"/><circle cx="6.500" cy="13" r="2.300"/></svg><span id="filter-label">필터</span></button>
+        <select id="sort" aria-label="순서">
+          <option value="reco">추천순</option>
+          <option value="booked">예약 많은 순</option>
+          <option value="rating">별점 높은 순</option>
+          <option value="reviews">후기 많은 순</option>
+          <option value="low">가격 낮은 순</option>
+          <option value="high">가격 높은 순</option>
+        </select>
+      </div>
+      <form id="panel" class="fields" novalidate>
+        <div class="box region">
+          <label class="label" for="q-region">지역</label>
+          <input id="q-region" type="text" autocomplete="off" placeholder="예: 성수동, 강남구">
+          <div class="suggest" id="suggest" role="group" aria-label="지역 목록" hidden></div>
+        </div>
+        <div class="box when">
+          <label class="label" for="q-date">날짜</label>
+          <input id="q-date" type="date">
+        </div>
+        <div class="box time" role="group" aria-label="이용 시간">
+          <span class="label">시간</span>
+          <select id="q-start" aria-label="시작 시간"></select><span>~</span><select id="q-end" aria-label="종료 시간"></select>
+        </div>
+        <div class="box people" role="group" aria-label="인원">
+          <span class="label">인원</span>
+          <div class="stepper">
+            <button type="button" id="q-minus" aria-label="인원 줄이기">−</button><output id="q-people"></output><button type="button" id="q-plus" aria-label="인원 늘리기">+</button>
+          </div>
+        </div>
+        <button type="button" class="reset" id="reset">초기화</button>
+      </form>
+      </div>
+      <p class="error" id="q-error" role="alert" hidden></p>
+      <p class="tip" id="q-tip" role="status" hidden></p>
+      <div class="summary">
+        <p id="summary-text"></p>
+        <button type="button" class="line-button" id="edit"></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<main>
+  <!-- 목록 -->
+  <section id="page-list">
+    <h1 class="vh">공간 찾기</h1>
+    <div class="promo" id="promo">
+      <button type="button" id="promo-go">연말 모임하기 좋은 공간 모아보기 ›</button>
+      <button type="button" id="promo-close" aria-label="안내 닫기">✕</button>
+    </div>
+    <section class="ads" id="ads" aria-labelledby="ads-title">
+      <h2 id="ads-title">광고</h2>
+      <div class="ads-row" id="ads-row"></div>
+    </section>
+
+    <div class="result-head">
+      <h2 id="count" role="status"></h2>
+    </div>
+    <p class="sort-note" id="sort-note" hidden></p>
+    <div class="chips" id="chips" role="group" aria-label="적용한 필터" hidden></div>
+    <div class="cards" id="cards"></div>
+    <div class="empty" id="empty" hidden>
+      <p><b>조건에 맞는 공간이 없습니다.</b><br>지역을 넓히거나 시간, 인원, 필터를 바꿔 보세요.</p>
+      <button type="button" class="line-button" id="empty-edit">조건 수정</button>
+    </div>
+  </section>
+
+  <!-- 상세 -->
+  <section id="page-space" hidden>
+    <button type="button" class="back" id="back">‹ 목록으로</button>
+    <div class="detail">
+      <div>
+        <span class="art" id="s-art"></span>
+        <h1 id="s-name"></h1>
+        <span class="meta" id="s-meta"></span>
+        <dl class="facts" id="s-facts"></dl>
+      </div>
+      <div class="book">
+        <h2>예약 가능한 시간</h2>
+        <label class="label" for="s-date">날짜</label>
+        <input id="s-date" type="date">
+        <div class="block">
+          <span class="label">시간</span>
+          <div class="slots" id="slots"></div>
+          <p class="hint" id="slot-hint" role="status"></p>
+        </div>
+        <div class="block">
+          <span class="label">인원</span>
+          <div class="stepper">
+            <button type="button" id="s-minus" aria-label="인원 줄이기">−</button><output id="s-people"></output><button type="button" id="s-plus" aria-label="인원 늘리기">+</button>
+          </div>
+          <p class="hint" id="people-hint"></p>
+        </div>
+        <dl class="bill" id="bill" aria-live="polite"></dl>
+        <p class="cancel" id="s-cancel"></p>
+        <p class="error" id="s-error" role="alert" hidden></p>
+      </div>
+      <div class="more" id="more"></div>
+    </div>
+    <div class="bottom">
+      <p><span id="b-text"></span><b id="b-total"></b></p>
+      <button type="button" class="solid" id="reserve">예약하기</button>
+    </div>
+  </section>
+
+  <!-- 완료 -->
+  <section id="page-done" class="done" hidden>
+    <h1>예약되었습니다</h1>
+    <dl class="rows panel" id="done-rows"></dl>
+    <p class="cancel" id="done-cancel"></p>
+    <div class="two">
+      <button type="button" class="line-button" id="done-home">홈으로</button>
+      <button type="button" class="solid" id="done-my">내 예약 보기</button>
+    </div>
+  </section>
+
+  <!-- 마이페이지 -->
+  <section id="page-my" class="my" hidden>
+    <h1>마이페이지</h1>
+    <div id="my-body"></div>
+    <div class="empty" id="my-login" hidden>
+      <p><b>로그인하면 내 예약을 볼 수 있습니다.</b></p>
+      <button type="button" class="solid" id="my-login-go">로그인</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="filter" aria-labelledby="filter-title">
+  <div class="filter-body">
+    <h2 id="filter-title">필터</h2>
+    <h3>가격 <small id="price-basis"></small></h3>
+    <div class="won">
+      <input id="f-min" type="text" inputmode="numeric" autocomplete="off" placeholder="0" aria-label="최소 가격"><span>원 ~</span>
+      <input id="f-max" type="text" inputmode="numeric" autocomplete="off" placeholder="제한 없음" aria-label="최대 가격"><span>원</span>
+    </div>
+    <p class="error" id="f-error" role="alert" hidden></p>
+    <div id="f-groups"></div>
+  </div>
+  <div class="filter-foot">
+    <button type="button" class="line-button" id="f-reset">초기화</button>
+    <button type="button" class="solid" id="f-apply"></button>
+  </div>
+</dialog>
+
+<dialog id="guide" class="help" aria-labelledby="guide-title">
+  <h2 id="guide-title">이용 안내</h2>
+  <ol>
+    <li>필요한 시설을 검색하고 지역, 날짜, 시간, 인원을 고릅니다. 고르는 즉시 목록이 바뀝니다.</li>
+    <li>공간을 누르면 빈 시간과 총액을 로그인 없이 볼 수 있습니다.</li>
+    <li>"예약하기"를 누를 때만 로그인합니다.</li>
+    <li>확인 창에서 총액과 무료 취소 기한을 보고 예약을 확정합니다.</li>
+    <li>예약한 내용은 로그인한 뒤 오른쪽 위 "마이페이지"에서 확인하고 취소합니다.</li>
+  </ol>
+  <h3>요금은 이렇게 계산합니다</h3>
+  <p>시간당 요금 × 이용 시간 + 기본 인원을 넘은 사람 수 × 추가 요금(1회)</p>
+  <button type="button" class="solid" data-close>확인</button>
+</dialog>
+
+<dialog id="help" class="help" aria-labelledby="help-title">
+  <h2 id="help-title">고객센터</h2>
+  <p>수업용 시안이라 실제 상담은 연결되지 않습니다. 자주 묻는 질문을 확인해 주세요.</p>
+  <details><summary>언제까지 무료로 취소할 수 있나요?</summary><p>공간마다 다릅니다. 날짜를 고르면 목록과 상세 화면에 "12월 30일까지 무료 취소"처럼 실제 날짜로 나옵니다.</p></details>
+  <details><summary>표시된 금액 말고 더 내야 하나요?</summary><p>아닙니다. 추가 인원 요금까지 포함한 총액을 처음부터 보여 줍니다.</p></details>
+  <details><summary>자세한 주소는 어디서 보나요?</summary><p>동 이름까지 먼저 보여 주고, 자세한 주소는 예약한 뒤에 안내합니다.</p></details>
+  <button type="button" class="solid" data-close>확인</button>
+</dialog>
+
+<dialog id="login" aria-labelledby="login-title">
+  <h2 id="login-title">로그인</h2>
+  <p id="login-text"></p>
+  <div class="two">
+    <button type="button" class="line-button" id="login-close">닫기</button>
+    <button type="button" class="solid" id="login-go">체험용으로 로그인</button>
+  </div>
+</dialog>
+
+<dialog id="cancel" aria-labelledby="cancel-title">
+  <h2 id="cancel-title">이 예약을 취소할까요?</h2>
+  <dl class="rows" id="cancel-rows"></dl>
+  <p style="margin-bottom: 0">취소하면 되돌릴 수 없습니다. 다시 이용하려면 새로 예약해야 합니다.</p>
+  <div class="two">
+    <button type="button" class="line-button" id="cancel-close">돌아가기</button>
+    <button type="button" class="danger fill" id="cancel-go">예약 취소</button>
+  </div>
+</dialog>
+
+<dialog id="confirm" aria-labelledby="confirm-title">
+  <h2 id="confirm-title">예약 내용 확인</h2>
+  <dl class="rows" id="confirm-rows"></dl>
+  <dl class="bill" id="confirm-bill"></dl>
+  <p class="cancel" id="confirm-cancel" style="margin-bottom: 0"></p>
+  <div class="two">
+    <button type="button" class="line-button" id="confirm-close">돌아가기</button>
+    <button type="button" class="solid" id="confirm-go"></button>
+  </div>
+</dialog>
+
+<script>
+  // ───── 예시 데이터 (모두 지어낸 공간입니다) ─────
+  // price: 시간당 요금, base: 기본 인원, extra: 기본 인원을 넘을 때 1인당 1회 추가 요금
+  // free: 며칠 전까지 전액 환불, half: 며칠 전까지 50% 환불
+  var SPACES = [
+    { id: 1,  name: "붉은벽돌 파티룸",     type: "파티룸",   area: "서울 성동구 성수동",   price: 25000, base: 6,  extra: 10000, max: 16, size: 56, min: 2, free: 5, half: 2, rating: 4.9, reviews: 132, park: "1대 무료", food: "가능",   things: ["빔프로젝터", "블루투스 스피커", "냉장고", "전자레인지", "보드게임"], color: "#e9c8b8" },
+    { id: 2,  name: "창가 스터디룸",       type: "스터디룸", area: "서울 마포구 합정동",   price: 9000,  base: 4,  extra: 2000,  max: 6,  size: 16, min: 1, free: 3, half: 1, rating: 4.8, reviews: 87,  park: "없음",     food: "음료만", things: ["화이트보드", "모니터", "콘센트 6구", "와이파이"], color: "#c9dcd2" },
+    { id: 3,  name: "오후햇살 스튜디오",   type: "촬영스튜디오",     area: "서울 용산구 후암동",   price: 32000, base: 4,  extra: 8000,  max: 12, size: 79, min: 2, free: 5, half: 2, rating: 4.9, reviews: 64,  park: "2대 무료", food: "가능",   things: ["지속광 조명 2개", "전신거울", "스팀다리미", "행거", "탈의실"], color: "#ecdcb9" },
+    { id: 4,  name: "강남역 회의실 5층",   type: "회의실",   area: "서울 강남구 역삼동",   price: 18000, base: 8,  extra: 3000,  max: 12, size: 33, min: 1, free: 2, half: 1, rating: 4.7, reviews: 210, park: "2시간 무료", food: "음료만", things: ["75인치 모니터", "화이트보드", "화상회의 카메라", "와이파이"], color: "#c8d5e8" },
+    { id: 5,  name: "연남 다락 파티룸",    type: "파티룸",   area: "서울 마포구 연남동",   price: 20000, base: 4,  extra: 10000, max: 10, size: 40, min: 3, free: 7, half: 3, rating: 4.6, reviews: 58,  park: "없음",     food: "가능",   things: ["빔프로젝터", "노래방 마이크", "인덕션", "식기"], color: "#d9cbe4" },
+    { id: 6,  name: "잠실 세미나룸",       type: "세미나실",  area: "서울 송파구 잠실동",   price: 30000, base: 20, extra: 2000,  max: 40, size: 99, min: 2, free: 3, half: 1, rating: 4.8, reviews: 41,  park: "3대 무료", food: "가능",   things: ["빔프로젝터", "무선 마이크 2개", "강연대", "이동식 책상"], color: "#cbdde3" },
+    { id: 7,  name: "신촌 조용한 공부방",  type: "스터디룸", area: "서울 서대문구 신촌동", price: 6000,  base: 2,  extra: 2000,  max: 4,  size: 10, min: 1, free: 1, half: 0, rating: 4.5, reviews: 163, park: "없음",     food: "음료만", things: ["개인 스탠드", "콘센트 4구", "와이파이"], color: "#dfe3c4" },
+    { id: 8,  name: "일산 정원 스튜디오",  type: "촬영스튜디오",     area: "경기 고양시 정발산동", price: 21000, base: 4,  extra: 10000, max: 20, size: 79, min: 2, free: 5, half: 2, rating: 4.9, reviews: 29,  park: "1대 무료", food: "가능",   things: ["지속광 조명 2개", "주방 세트", "침실 세트", "블루투스 스피커"], color: "#cfe0c3" },
+    { id: 9,  name: "성수 원목 회의실",    type: "회의실",   area: "서울 성동구 성수동",   price: 15000, base: 6,  extra: 3000,  max: 8,  size: 26, min: 1, free: 2, half: 1, rating: 4.7, reviews: 95,  park: "없음",     food: "음료만", things: ["모니터", "화이트보드", "커피 머신", "와이파이"], color: "#e4d3bd" },
+    { id: 10, name: "테라스 소모임방",     type: "파티룸",   area: "경기 성남시 정자동",   price: 23000, base: 8,  extra: 7000,  max: 15, size: 60, min: 2, free: 5, half: 2, rating: 4.8, reviews: 37,  park: "2대 무료", food: "가능",   things: ["야외 테라스", "블루투스 스피커", "냉장고", "식기"], color: "#bfdcd8" },
+    { id: 11, name: "홍대 별밤 파티룸",    type: "파티룸",   area: "서울 마포구 서교동",   price: 28000, base: 6,  extra: 10000, max: 14, size: 50, min: 2, free: 5, half: 2, rating: 4.6, reviews: 22,  park: "없음",     food: "가능",   things: ["빔프로젝터", "게임기", "냉장고"], color: "#c3c6e6", ad: true },
+    { id: 12, name: "선릉 라운지 회의실",  type: "회의실",   area: "서울 강남구 대치동",   price: 22000, base: 10, extra: 3000,  max: 24, size: 45, min: 1, free: 2, half: 1, rating: 4.5, reviews: 18,  park: "1대 무료", food: "음료만", things: ["모니터", "화이트보드", "와이파이"], color: "#d6dbe2", ad: true },
+    { id: 13, name: "하얀방 렌탈 스튜디오", type: "촬영스튜디오",    area: "서울 성동구 성수동",   price: 26000, base: 4,  extra: 8000,  max: 10, size: 48, min: 2, free: 5, half: 2, rating: 4.7, reviews: 15,  park: "1대 무료", food: "가능",   things: ["호리존", "조명 3개", "탈의실"], color: "#e6e3dd", ad: true },
+    { id: 14, name: "송파 모두의 부엌",    type: "공유주방", area: "서울 송파구 송파동",   price: 24000, base: 8,  extra: 5000,  max: 20, size: 66, min: 2, free: 5, half: 2, rating: 4.8, reviews: 73,  park: "1대 무료", food: "가능",   things: ["4구 인덕션", "오븐", "대형 냉장고", "식기 20인분"], color: "#d3e2cf" },
+    { id: 15, name: "망원 작은 주방",      type: "공유주방", area: "서울 마포구 망원동",   price: 16000, base: 4,  extra: 4000,  max: 8,  size: 30, min: 2, free: 3, half: 1, rating: 4.7, reviews: 46,  park: "없음",     food: "가능",   things: ["2구 인덕션", "오븐", "식기 8인분", "블루투스 스피커"], color: "#f0dcc0" },
+    { id: 16, name: "신사 쿠킹 스튜디오",  type: "공유주방", area: "서울 강남구 신사동",   price: 35000, base: 10, extra: 6000,  max: 25, size: 92, min: 2, free: 7, half: 3, rating: 4.9, reviews: 38,  park: "2대 무료", food: "가능",   things: ["조리대 5개", "오븐 2대", "촬영 조명", "식기 30인분"], color: "#cddfe6", ad: true },
+    { id: 17, name: "합주실 온음",         type: "악기연습실",   area: "서울 마포구 서교동",   price: 13000, base: 5,  extra: 2000,  max: 8,  size: 28, min: 1, free: 1, half: 0, rating: 4.7, reviews: 119, park: "없음",     food: "음료만", things: ["드럼 세트", "기타 앰프 2대", "전자 피아노", "마이크 2개"], color: "#d5cfe0" },
+    { id: 18, name: "사당 피아노 연습실",  type: "악기연습실",   area: "서울 동작구 사당동",   price: 7000,  base: 2,  extra: 2000,  max: 3,  size: 9,  min: 1, free: 1, half: 0, rating: 4.6, reviews: 84,  park: "없음",     food: "음료만", things: ["업라이트 피아노", "보면대", "방음 시설"], color: "#e5dcc8" },
+    { id: 19, name: "거울벽 댄스홀",       type: "댄스연습실", area: "서울 서대문구 창천동", price: 17000, base: 8, extra: 1000, max: 20, size: 70, min: 1, free: 2, half: 1, rating: 4.8, reviews: 156, park: "없음",     food: "음료만", things: ["전면 거울", "블루투스 스피커", "탈의실", "정수기"], color: "#cfdbe8" },
+    { id: 20, name: "선유도 무용 연습실",  type: "댄스연습실", area: "서울 영등포구 양평동", price: 14000, base: 6, extra: 1000, max: 12, size: 52, min: 1, free: 2, half: 1, rating: 4.7, reviews: 31, park: "1대 무료", food: "음료만", things: ["전면 거울", "무용 바", "블루투스 스피커"], color: "#dfe6d6", ad: true },
+    { id: 21, name: "골목 안 카페 통대관", type: "카페",     area: "서울 종로구 혜화동",   price: 27000, base: 10, extra: 5000,  max: 24, size: 58, min: 2, free: 5, half: 2, rating: 4.8, reviews: 52,  park: "없음",     food: "가능",   things: ["커피 머신", "빔프로젝터", "블루투스 스피커", "테라스"], color: "#e8d5c4" },
+    { id: 22, name: "종로 강연장 이음",    type: "세미나실", area: "서울 종로구 관철동",   price: 36000, base: 30, extra: 1000,  max: 40, size: 120, min: 2, free: 5, half: 2, rating: 4.6, reviews: 27, park: "2시간 무료", food: "음료만", things: ["대형 스크린", "무선 마이크 3개", "강연대", "와이파이"], color: "#d0d9cf" },
+    { id: 23, name: "해방촌 루프탑 파티룸", type: "파티룸", area: "서울 용산구 용산동", price: 30000, base: 8, extra: 8000, max: 18, size: 64, min: 3, free: 5, half: 2, rating: 4.8, reviews: 91, park: "없음", food: "가능", things: ["루프탑", "바비큐 그릴", "블루투스 스피커", "조명 장식"], color: "#c7d3ea" },
+    { id: 24, name: "건대 게임 파티룸", type: "파티룸", area: "서울 광진구 화양동", price: 15000, base: 4, extra: 5000, max: 10, size: 38, min: 2, free: 3, half: 1, rating: 4.6, reviews: 142, park: "없음", food: "가능", things: ["게임기", "보드게임", "노래방 마이크", "빔프로젝터"], color: "#d8cde8" },
+    { id: 25, name: "서면 도심 파티룸", type: "파티룸", area: "부산 부산진구 부전동", price: 18000, base: 6, extra: 6000, max: 14, size: 49, min: 2, free: 5, half: 2, rating: 4.7, reviews: 68, park: "1대 무료", food: "가능", things: ["빔프로젝터", "노래방 마이크", "식기", "전자레인지"], color: "#efcfc4" },
+    { id: 26, name: "해운대 바다 부엌", type: "공유주방", area: "부산 해운대구 중동", price: 28000, base: 8, extra: 6000, max: 16, size: 70, min: 2, free: 7, half: 3, rating: 4.9, reviews: 44, park: "2대 무료", food: "가능", things: ["4구 인덕션", "오븐", "와인잔", "식기 20인분"], color: "#c6dfe8" },
+    { id: 27, name: "성수 베이킹 작업실", type: "공유주방", area: "서울 성동구 성수동", price: 19000, base: 4, extra: 5000, max: 8, size: 34, min: 2, free: 3, half: 1, rating: 4.8, reviews: 57, park: "없음", food: "가능", things: ["데크 오븐", "반죽기", "발효기", "베이킹 도구"], color: "#f1dfc6" },
+    { id: 28, name: "합정 렌탈 스튜디오", type: "렌탈스튜디오", area: "서울 마포구 합정동", price: 24000, base: 4, extra: 7000, max: 12, size: 55, min: 2, free: 5, half: 2, rating: 4.7, reviews: 49, park: "1대 무료", food: "가능", things: ["지속광 조명 2개", "소품 세트", "전신거울", "행거"], color: "#e7ddd2" },
+    { id: 29, name: "한남 거실형 스튜디오", type: "렌탈스튜디오", area: "서울 용산구 한남동", price: 38000, base: 6, extra: 9000, max: 14, size: 88, min: 2, free: 7, half: 3, rating: 4.9, reviews: 36, park: "2대 무료", food: "가능", things: ["주방 세트", "거실 가구", "지속광 조명 3개", "탈의실"], color: "#dfe4d3" },
+    { id: 30, name: "강남 화이트 호리존", type: "호리존", area: "서울 강남구 논현동", price: 45000, base: 6, extra: 8000, max: 20, size: 110, min: 2, free: 7, half: 3, rating: 4.8, reviews: 33, park: "3대 무료", food: "음료만", things: ["호리존", "스트로보 조명", "배경지", "분장실"], color: "#dcdfe3" },
+    { id: 31, name: "파주 대형 호리존", type: "호리존", area: "경기 파주시 문발동", price: 40000, base: 10, extra: 5000, max: 30, size: 165, min: 3, free: 7, half: 3, rating: 4.7, reviews: 21, park: "5대 무료", food: "가능", things: ["호리존", "화물 엘리베이터", "스트로보 조명", "탈의실"], color: "#d2d9d6" },
+    { id: 32, name: "여의도 전망 회의실", type: "회의실", area: "서울 영등포구 여의도동", price: 26000, base: 10, extra: 3000, max: 16, size: 42, min: 1, free: 2, half: 1, rating: 4.8, reviews: 118, park: "2시간 무료", food: "음료만", things: ["화상회의 카메라", "75인치 모니터", "화이트보드", "와이파이"], color: "#c5d6e6" },
+    { id: 33, name: "판교 스타트업 회의실", type: "회의실", area: "경기 성남시 삼평동", price: 17000, base: 6, extra: 3000, max: 10, size: 28, min: 1, free: 2, half: 1, rating: 4.7, reviews: 76, park: "2시간 무료", food: "음료만", things: ["모니터", "화이트보드", "프린터", "와이파이"], color: "#d3dfd9" },
+    { id: 34, name: "부산역 세미나실", type: "세미나실", area: "부산 동구 초량동", price: 25000, base: 20, extra: 2000, max: 40, size: 95, min: 2, free: 3, half: 1, rating: 4.6, reviews: 39, park: "1대 무료", food: "음료만", things: ["빔프로젝터", "무선 마이크 2개", "강연대", "와이파이"], color: "#d8d6e4" },
+    { id: 35, name: "종로 아침 강의실", type: "강의실", area: "서울 종로구 종로2가", price: 20000, base: 20, extra: 1000, max: 36, size: 72, min: 2, free: 3, half: 1, rating: 4.7, reviews: 101, park: "없음", food: "음료만", things: ["빔프로젝터", "화이트보드", "1인용 책상", "와이파이"], color: "#e2e0c9" },
+    { id: 36, name: "노량진 소형 강의실", type: "강의실", area: "서울 동작구 노량진동", price: 11000, base: 10, extra: 1000, max: 16, size: 35, min: 1, free: 2, half: 1, rating: 4.5, reviews: 88, park: "없음", food: "음료만", things: ["화이트보드", "모니터", "1인용 책상"], color: "#d0e0dd" },
+    { id: 37, name: "대전 둔산 강의실", type: "강의실", area: "대전 서구 둔산동", price: 14000, base: 16, extra: 1000, max: 30, size: 66, min: 2, free: 3, half: 1, rating: 4.6, reviews: 43, park: "2대 무료", food: "음료만", things: ["빔프로젝터", "무선 마이크", "화이트보드", "와이파이"], color: "#e6d6c9" },
+    { id: 38, name: "건대 24석 스터디룸", type: "스터디룸", area: "서울 광진구 자양동", price: 12000, base: 8, extra: 1000, max: 24, size: 45, min: 1, free: 2, half: 1, rating: 4.7, reviews: 134, park: "없음", food: "음료만", things: ["화이트보드", "모니터", "와이파이", "프린터"], color: "#cddfd4" },
+    { id: 39, name: "천안 대학가 스터디룸", type: "스터디룸", area: "충남 천안시 안서동", price: 7000, base: 4, extra: 1000, max: 8, size: 20, min: 1, free: 1, half: 0, rating: 4.6, reviews: 61, park: "1대 무료", food: "음료만", things: ["화이트보드", "모니터", "와이파이"], color: "#dbe4c8" },
+    { id: 40, name: "홍대 보컬룸", type: "보컬연습실", area: "서울 마포구 동교동", price: 8000, base: 2, extra: 2000, max: 4, size: 11, min: 1, free: 1, half: 0, rating: 4.7, reviews: 177, park: "없음", food: "음료만", things: ["콘덴서 마이크", "전자 피아노", "녹음 장비", "방음 시설"], color: "#dccfe2" },
+    { id: 41, name: "강남 레슨 보컬룸", type: "보컬연습실", area: "서울 강남구 역삼동", price: 10000, base: 2, extra: 2000, max: 5, size: 14, min: 1, free: 1, half: 0, rating: 4.6, reviews: 59, park: "없음", food: "음료만", things: ["콘덴서 마이크", "음향 스피커", "방음 시설", "전신거울"], color: "#cfd5ea" },
+    { id: 42, name: "낙원 드럼 연습실", type: "악기연습실", area: "서울 종로구 낙원동", price: 9000, base: 2, extra: 2000, max: 4, size: 15, min: 1, free: 1, half: 0, rating: 4.7, reviews: 72, park: "없음", food: "음료만", things: ["드럼 세트", "전자 드럼", "방음 시설"], color: "#e4d0c4" },
+    { id: 43, name: "건대 K댄스 연습실", type: "댄스연습실", area: "서울 광진구 화양동", price: 19000, base: 10, extra: 1000, max: 25, size: 85, min: 1, free: 2, half: 1, rating: 4.9, reviews: 164, park: "1대 무료", food: "음료만", things: ["전면 거울", "음향 스피커", "촬영 조명", "샤워실"], color: "#c9d9ee" },
+    { id: 44, name: "대학로 소극장 온", type: "공연장", area: "서울 종로구 동숭동", price: 60000, base: 30, extra: 1000, max: 40, size: 150, min: 3, free: 7, half: 3, rating: 4.8, reviews: 28, park: "없음", food: "음료만", things: ["무대", "무대 조명", "음향 스피커", "분장실", "객석 40석"], color: "#cbb9c9" },
+    { id: 45, name: "홍대 지하 라이브홀", type: "공연장", area: "서울 마포구 서교동", price: 55000, base: 30, extra: 1000, max: 40, size: 130, min: 3, free: 7, half: 3, rating: 4.7, reviews: 46, park: "없음", food: "가능", things: ["무대", "드럼 세트", "무대 조명", "무선 마이크 4개"], color: "#b9bed3" },
+    { id: 46, name: "성수 개인 운동실", type: "운동시설", area: "서울 성동구 성수동", price: 16000, base: 2, extra: 4000, max: 5, size: 40, min: 1, free: 1, half: 0, rating: 4.8, reviews: 83, park: "1대 무료", food: "음료만", things: ["스쿼트 랙", "덤벨 세트", "러닝머신", "샤워실"], color: "#ccd8d3" },
+    { id: 47, name: "잠실 요가 필라테스룸", type: "운동시설", area: "서울 송파구 신천동", price: 15000, base: 6, extra: 2000, max: 12, size: 50, min: 1, free: 2, half: 1, rating: 4.7, reviews: 54, park: "2시간 무료", food: "음료만", things: ["요가 매트", "전면 거울", "폼롤러", "샤워실"], color: "#e7dbe2" },
+    { id: 48, name: "인천 실내 풋살장", type: "운동시설", area: "인천 미추홀구 도화동", price: 40000, base: 12, extra: 2000, max: 20, size: 400, min: 1, free: 3, half: 1, rating: 4.6, reviews: 97, park: "10대 무료", food: "음료만", things: ["풋살 골대", "조끼와 공", "샤워실", "탈의실"], color: "#c4dcc0" },
+    { id: 49, name: "망원 한옥 카페", type: "카페", area: "서울 마포구 망원동", price: 26000, base: 10, extra: 4000, max: 20, size: 60, min: 2, free: 5, half: 2, rating: 4.8, reviews: 37, park: "없음", food: "가능", things: ["커피 머신", "마당", "블루투스 스피커", "식기 20인분"], color: "#ead9bf" },
+    { id: 50, name: "광안리 오션뷰 카페", type: "카페", area: "부산 수영구 광안동", price: 33000, base: 12, extra: 5000, max: 30, size: 92, min: 2, free: 7, half: 3, rating: 4.9, reviews: 41, park: "2대 무료", food: "가능", things: ["커피 머신", "테라스", "빔프로젝터", "무선 마이크"], color: "#c3dbe6" }
+  ];
+  // 건물에 딸린 시설도 예시로 채운다 (상세 화면의 비품·시설 목록에도 나온다)
+  SPACES.forEach(function (s) {
+    function add(t) { if (!s.things.some(function (x) { return x.indexOf(t) !== -1; })) s.things.push(t); }
+    if (s.id % 5) add("냉난방기");
+    if (s.id % 3 === 0) add("엘리베이터");
+    if (s.id % 2 === 0) add("정수기");
+    if (["파티룸", "공유주방", "카페"].indexOf(s.type) !== -1) add("냉장고");
+    if (["스터디룸", "회의실", "세미나실", "강의실"].indexOf(s.type) !== -1) add("콘센트");
+  });
+  var TYPES = ["파티룸", "공유주방", "카페", "회의실", "세미나실", "강의실", "스터디룸", "촬영스튜디오", "렌탈스튜디오", "호리존", "댄스연습실", "악기연습실", "보컬연습실", "공연장", "운동시설"];
+  var POPULAR = ["빔프로젝터", "노래방 마이크", "보드게임", "바비큐 그릴", "루프탑", "오븐", "피아노", "드럼", "녹음 장비", "전면 거울", "촬영 조명", "화이트보드", "프린터", "와이파이", "샤워실", "반려동물 동반"];
+  // 검색어로도 쓰는 용도. 어떤 유형에 어울리는지 적는다
+  var USES = {
+    "연말 모임": ["파티룸", "공유주방", "카페"], "생일 파티": ["파티룸", "카페"], "요리 모임": ["공유주방"],
+    "공부 스터디": ["스터디룸"], "사진 촬영": ["촬영스튜디오", "렌탈스튜디오", "호리존", "카페"], "악기 합주": ["악기연습실"],
+    "노래 연습": ["보컬연습실"], "강연": ["세미나실", "강의실", "공연장"], "공연": ["공연장"], "운동": ["운동시설"]
+  };
+  var WEEK = ["일", "월", "화", "수", "목", "금", "토"];
+  var OPEN = 9, CLOSE = 23, MAX_PEOPLE = 40, OPEN_DAYS = 60;
+
+  // 목록과 상세가 함께 쓰는 조건. end는 끝나는 시각
+  function blank() { return { text: "", region: "", date: "", start: null, end: null, people: 2, min: null, max: null, am: [] }; }
+  var q = blank();
+  var USER_ID = "guest01";   // 체험용 아이디
+  var space = null, loggedIn = false, afterLogin = null, last = null;
+  var listScroll = 0, bookings = [];
+  // 예약은 이 브라우저에만 저장한다. 저장할 수 없는 환경에서는 화면을 닫을 때까지만 유지된다
+  try { bookings = JSON.parse(localStorage.getItem("moyeo-bookings")) || []; } catch (e) {}
+  function saveBookings() { try { localStorage.setItem("moyeo-bookings", JSON.stringify(bookings)); } catch (e) {} }
+
+  // 편의시설: 이름마다 해당하는 공간인지 판단하는 규칙
+  function thing(re) { return function (s) { return re.test(s.things.join(" ")); }; }
+  function idIn(ids) { return function (s) { return ids.indexOf(s.id) !== -1; }; }
+  var AMENITIES = {
+    "장비": { "TV·프로젝터": thing(/프로젝터|모니터|스크린/), "화이트보드": thing(/화이트보드/), "음향·마이크": thing(/스피커|마이크|앰프/), "촬영 조명": thing(/조명 \d|촬영 조명|스트로보|조명 3개/), "전신·전면 거울": thing(/거울/), "프린터": thing(/프린터/), "피아노": thing(/피아노/), "게임기·보드게임": thing(/게임/) },
+    "시설": { "와이파이": thing(/와이파이/), "주차": function (s) { return s.park !== "없음"; }, "취사시설": thing(/인덕션|오븐|주방|전자레인지|조리대/), "냉장고": thing(/냉장고/), "냉난방기": thing(/냉난방기/), "정수기": thing(/정수기/), "콘센트": thing(/콘센트/), "엘리베이터": thing(/엘리베이터/), "탈의실": thing(/탈의실|분장실/), "샤워실": thing(/샤워실/), "방음 시설": thing(/방음/), "야외 공간": thing(/루프탑|테라스|마당/) },
+    "이용 조건": { "음식물 반입": function (s) { return s.food === "가능"; }, "주류 반입": idIn([1, 5, 8, 10, 11, 14, 16, 21, 23, 24, 25, 26, 45, 49, 50]), "반려동물 동반": idIn([3, 8, 10, 15, 21, 23, 29, 49]) }
+  };
+  function hasAmenity(s, name) {
+    return Object.keys(AMENITIES).some(function (g) { return AMENITIES[g][name] && AMENITIES[g][name](s); });
+  }
+  function orders(s) { return s.reviews * 2 + s.id * 37 % 90; }   // 예시용 누적 예약 수
+
+  // 순서: 광고 여부는 어떤 순서에도 영향을 주지 않는다
+  var SORTS = {
+    reco: function (a, b) { return (b.rating + b.reviews / 1000) - (a.rating + a.reviews / 1000); },
+    booked: function (a, b) { return orders(b) - orders(a); },
+    rating: function (a, b) { return b.rating - a.rating || b.reviews - a.reviews; },
+    reviews: function (a, b) { return b.reviews - a.reviews; },
+    low: function (a, b) { return cost(a).total - cost(b).total; },
+    high: function (a, b) { return cost(b).total - cost(a).total; }
+  };
+
+  // ───── 도우미 ─────
+  function $(id) { return document.getElementById(id); }
+  function won(n) { return n.toLocaleString() + "원"; }
+  function hh(h) { return (h < 10 ? "0" : "") + h + ":00"; }
+  function say(id, text) { $(id).textContent = text; $(id).hidden = !text; }
+  function toDate(key) { var p = key.split("-"); return new Date(+p[0], p[1] - 1, +p[2]); }
+  function toKey(d) { return d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2); }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function today() { return addDays(new Date(), 0); }
+  function longDate(d) { return (d.getMonth() + 1) + "월 " + d.getDate() + "일"; }
+  function shortDate(d) { return (d.getMonth() + 1) + "/" + d.getDate() + "(" + WEEK[d.getDay()] + ")"; }
+  function validDate(key) { return key !== "" && toDate(key) >= today() && toDate(key) <= addDays(today(), OPEN_DAYS); }
+  function rowsHtml(rows) { return rows.map(function (r) { return "<div" + (r[2] ? ' class="' + r[2] + '"' : "") + "><dt>" + r[0] + "</dt><dd>" + r[1] + "</dd></div>"; }).join(""); }
+
+  // 로그인하지 않아도 볼 수 있는 예약 현황
+  function blocked(s, key, h) {
+    var d = toDate(key);
+    if (new Date(d.getFullYear(), d.getMonth(), d.getDate(), h) <= new Date()) return "지난 시간";
+    if (bookings.some(function (b) { return !b.canceled && b.id === s.id && b.date === key && h >= b.start && h < b.end; })) return "예약됨";
+    var n = (d.getDate() * 7 + s.id * 5 + d.getDay()) % 12;   // 예시용 예약
+    return h === OPEN + n || h === OPEN + n + 1 ? "예약됨" : "";
+  }
+  function rangeFree(s, key, a, b) {
+    for (var h = a; h < b; h++) if (blocked(s, key, h)) return false;
+    return true;
+  }
+  function hasTime() { return validDate(q.date) && q.start !== null && q.end !== null; }
+  // 추가 요금을 빼놓지 않은 총액
+  function cost(s) {
+    var over = Math.max(0, q.people - s.base), room = s.price * (hasTime() ? q.end - q.start : 1);
+    return { over: over, room: room, extra: over * s.extra, total: room + over * s.extra };
+  }
+  // 환불 규정을 실제 날짜로 바꾼다
+  function refundRate(s, key) {
+    var d = toDate(key);
+    return addDays(d, -s.free) >= today() ? 100 : addDays(d, -s.half) >= today() ? 50 : 0;
+  }
+  function refund(s, key) {
+    key = key || q.date;
+    if (!validDate(key)) return { text: "이용 " + s.free + "일 전까지 무료 취소", late: false };
+    var d = toDate(key), rate = refundRate(s, key);
+    if (rate === 100) return { text: longDate(addDays(d, -s.free)) + "까지 무료 취소", late: false };
+    if (rate === 50) return { text: longDate(addDays(d, -s.half)) + "까지 50% 환불 (무료 취소 기간 지남)", late: true };
+    return { text: "지금 취소하면 환불되지 않습니다", late: true };
+  }
+  function showRefund(id, s) {
+    var r = refund(s);
+    $(id).textContent = r.text;
+    $(id).classList.toggle("late", r.late);
+  }
+
+  // ───── 공간 그림 ─────
+  function art(s) {
+    var wood = "#a87c55", dark = "#2e3a46", seat = "#5b7690";
+    function rect(x, y, w, h, f, r) { return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 0) + '" fill="' + f + '"/>'; }
+    function chair(x, y, k) { return '<g transform="translate(' + x + " " + y + ") scale(" + k + ')">' + rect(-12, -28, 24, 26, seat, 6) + rect(-14, -4, 28, 7, dark, 3) + rect(-11, 3, 3, 16, dark) + rect(8, 3, 3, 16, dark) + "</g>"; }
+    function table(x, y, w) { return rect(x, y, w, 9, wood, 3) + rect(x + 10, y + 9, 5, 32, wood) + rect(x + w - 15, y + 9, 5, 32, wood); }
+    function win(x) { return rect(x, 24, 66, 66, "#fff", 2) + rect(x + 4, 28, 27, 58, "#bcdcec") + rect(x + 35, 28, 27, 58, "#bcdcec"); }
+    var a = "", i;
+    if (s.type === "파티룸") {
+      a = '<path d="M0 14q80 40 160 0t160 0" fill="none" stroke="' + dark + '" stroke-width="1.5"/>';
+      for (i = 0; i < 11; i++) a += '<circle cx="' + (14 + i * 29) + '" cy="' + (24 + (i % 5 === 2 ? 12 : 6)) + '" r="5" fill="' + ["#e2574c", "#f2b134", "#3c8d7a"][i % 3] + '"/>';
+      a += rect(24, 98, 128, 34, "#8f5a5a", 10) + rect(16, 112, 20, 36, "#7b4b4b", 7) + rect(140, 112, 20, 36, "#7b4b4b", 7) + rect(34, 118, 108, 24, "#a66d6d", 6) +
+        table(186, 128, 104) + rect(204, 112, 8, 16, "#3c8d7a", 2) + rect(224, 106, 26, 22, "#f3ead7", 3) + rect(262, 114, 10, 14, "#e2574c", 2) + rect(190, 54, 94, 40, "#fff", 2);
+    } else if (["촬영스튜디오", "렌탈스튜디오", "호리존"].indexOf(s.type) !== -1) {
+      a = '<path d="M96 0h132v128q0 22 26 34H70q26-12 26-34z" fill="#fbfaf7"/>' + win(14) +
+        '<path d="M272 164V82M272 128l-16 36M272 128l16 36" stroke="' + dark + '" stroke-width="3"/>' + '<path d="M246 52l44 10-8 34-42-20z" fill="' + dark + '"/><path d="M246 52l-6 24-8-4 6-22z" fill="#fff3c9"/>' + chair(162, 140, 1.4);
+    } else if (s.type === "공유주방") {
+      a = rect(20, 22, 84, 40, "#fff", 2) + rect(61, 22, 2, 40, "#c9c9c9") + rect(224, 22, 76, 40, "#fff", 2) + '<path d="M134 0h52l10 40h-72z" fill="' + dark + '"/>' + rect(14, 98, 292, 9, wood, 2) + rect(20, 107, 280, 50, "#f7f5f0") + rect(124, 107, 72, 50, dark, 3) + rect(133, 120, 54, 28, "#6f7f8c", 2) +
+        rect(130, 82, 28, 15, "#8c97a3", 3) + rect(166, 87, 26, 10, "#c2705c", 3) + rect(52, 78, 9, 20, "#3c8d7a", 3) + rect(66, 84, 14, 14, "#f2b134", 3) + '<path d="M236 98q0-14 14-14t14 14z" fill="#e2574c"/>';
+    } else if (s.type === "악기연습실") {
+      a = rect(28, 78, 110, 54, dark, 4) + rect(22, 112, 122, 12, "#fff", 2);
+      for (i = 0; i < 9; i++) a += rect(32 + i * 12.5, 112, 4, 7, dark);
+      a += rect(66, 142, 34, 8, seat, 3) + rect(72, 150, 4, 18, dark) + rect(90, 150, 4, 18, dark) + '<circle cx="226" cy="134" r="28" fill="#c2705c"/><circle cx="226" cy="134" r="21" fill="#fff"/>' + rect(184, 104, 30, 20, "#e2574c", 4) + rect(238, 104, 30, 20, "#e2574c", 4) + '<path d="M168 84h40M250 78h44M188 84v80M272 78v86" stroke="' + dark + '" stroke-width="3"/>' + rect(196, 26, 86, 34, "#fff", 3);
+    } else if (s.type === "댄스연습실") {
+      for (i = 0; i < 4; i++) a += rect(18 + i * 72, 18, 68, 104, "#dcebf2") + '<path d="M' + (30 + i * 72) + ' 96l36-62M' + (46 + i * 72) + ' 102l22-38" stroke="#fff" stroke-width="4"/>';
+      a += '<path d="M18 92h284" stroke="' + wood + '" stroke-width="5"/>' + rect(262, 132, 28, 40, dark, 4) + '<circle cx="276" cy="146" r="6" fill="#8c97a3"/><circle cx="276" cy="161" r="8" fill="#8c97a3"/>';
+    } else if (s.type === "보컬연습실") {
+      for (i = 0; i < 8; i++) a += rect(12 + i * 38, 14, 32, 44, i % 2 ? "#8d86a3" : "#a29bb8", 3) + rect(12 + i * 38, 64, 32, 44, i % 2 ? "#a29bb8" : "#8d86a3", 3);
+      a += '<path d="M160 72v92M138 170l22-12 22 12" stroke="' + dark + '" stroke-width="4" fill="none"/>' + rect(148, 38, 24, 38, dark, 12) + '<circle cx="190" cy="58" r="15" fill="none" stroke="' + dark + '" stroke-width="3"/>' + rect(218, 122, 84, 12, dark, 3) + rect(222, 122, 76, 6, "#fff") + rect(232, 134, 5, 34, dark) + rect(284, 134, 5, 34, dark) + rect(32, 112, 34, 56, dark, 4) + '<circle cx="49" cy="130" r="8" fill="#8c97a3"/><circle cx="49" cy="152" r="11" fill="#8c97a3"/>';
+    } else if (s.type === "공연장") {
+      a = rect(0, 0, 320, 130, "#4b3f52") + '<path d="M70 0l-34 122h84zM250 0l-50 122h84z" fill="#fff3c9" opacity=".35"/><path d="M0 0h46q-6 70-30 126H0zM320 0h-46q6 70 30 126h16z" fill="#b0453f"/>' + rect(30, 118, 260, 16, wood, 2) + '<path d="M160 60v58" stroke="#fff" stroke-width="3"/>' + rect(154, 48, 12, 18, "#fff", 6);
+      for (i = 0; i < 8; i++) a += rect(28 + i * 34, 150, 26, 22, "#b0453f", 7) + rect(12 + i * 38, 176, 30, 26, "#93352f", 8);
+    } else if (s.type === "운동시설") {
+      a = rect(20, 22, 180, 88, "#dcebf2", 2) + '<path d="M44 96l44-66M66 102l28-42" stroke="#fff" stroke-width="5"/>' + '<path d="M226 60v108M296 60v108M226 82h70" stroke="' + dark + '" stroke-width="6"/>' + rect(206, 72, 12, 22, "#e2574c", 3) + rect(304, 72, 12, 22, "#e2574c", 3) + rect(214, 80, 94, 5, "#8c97a3", 2) + rect(30, 156, 120, 12, "#3c8d7a", 6);
+      for (i = 0; i < 3; i++) a += rect(40 + i * 38, 136, 24, 5, dark) + rect(36 + i * 38, 130, 7, 17, dark, 2) + rect(60 + i * 38, 130, 7, 17, dark, 2);
+    } else if (s.type === "카페") {
+      a = win(24) + '<path d="M176 0v32M226 0v32M276 0v32" stroke="' + dark + '" stroke-width="2"/><path d="M162 46q14-28 28 0zM212 46q14-28 28 0zM262 46q14-28 28 0z" fill="#e2a13c"/>' + rect(168, 92, 134, 9, wood, 2) + rect(174, 101, 122, 56, "#8a6a4c") + rect(190, 70, 34, 22, dark, 3) + rect(262, 80, 10, 12, "#fff", 2) + '<ellipse cx="82" cy="128" rx="36" ry="9" fill="' + wood + '"/>' + rect(79, 134, 6, 34, wood) + chair(34, 146, 1) + chair(130, 146, 1);
+    } else if (s.type === "스터디룸") {
+      a = win(30) + rect(180, 28, 106, 56, "#fff", 2) + '<path d="M194 44h52M194 56h72M194 68h38" stroke="#7d93a8" stroke-width="3"/>' + chair(118, 122, .95) + chair(202, 122, .95) + table(76, 122, 168) + rect(102, 114, 30, 8, "#fff", 1) + rect(186, 104, 34, 18, dark, 2) + chair(160, 156, 1.1);
+    } else {
+      a = rect(98, 24, 124, 62, dark, 4) + rect(103, 29, 114, 52, "#7fa3b8") + '<path d="M118 66l22-18 18 12 40-22" fill="none" stroke="#fff" stroke-width="3"/>';
+      for (i = 0; i < 4; i++) a += chair(76 + i * 56, 122, .9);
+      a += table(34, 122, 252);
+      for (i = 0; i < 4; i++) a += chair(70 + i * 60, 156, 1.05);
+    }
+    return '<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" role="img" aria-label="' + s.name + ' 예시 그림">' + rect(0, 0, 320, 200, s.color) + rect(0, 122, 320, 78, "#e8ddcd") + a + "</svg>";
+  }
+
+  // ───── 조건 선택 ─────
+  // 입력하는 즉시 목록에 반영한다. 글자 입력은 잠깐 멈췄을 때 한 번만 다시 그린다
+  var typing = null;
+  function applyNow() { clearTimeout(typing); if (!$("page-list").hidden) drawList(); }
+  function applySoon() { clearTimeout(typing); typing = setTimeout(applyNow, 250); }
+  // 한글 조합 중인 낱자(ㄱ, ㅏ)는 빼고 찾는다
+  function typed(id) { return $(id).value.replace(/[ㄱ-ㅎㅏ-ㅣ]/g, "").trim(); }
+
+  // 입력 칸 아래에 맞는 낱말을 보여 준다
+  function suggester(inputId, boxId, find, pick) {
+    var input = $(inputId), box = $(boxId);
+    function draw() {
+      var found = find(typed(inputId));
+      box.innerHTML = "";
+      box.classList.toggle("grouped", found.some(function (x) { return x.title; }));
+      found.forEach(function (word) {
+        if (word.title) {
+          var t = document.createElement("b");
+          t.textContent = word.title;
+          box.appendChild(t);
+          return;
+        }
+        var b = document.createElement("button");
+        b.type = "button";
+        b.textContent = word;
+        b.onclick = function () { input.value = word; input.focus(); box.hidden = true; pick(); };
+        box.appendChild(b);
+      });
+      box.hidden = !found.length;
+    }
+    input.onfocus = input.onclick = draw;
+    input.addEventListener("input", draw);
+    input.onkeydown = function (e) {
+      if (e.key === "Escape" || e.key === "Enter") box.hidden = true;
+      if (e.key === "ArrowDown" && !box.hidden && box.querySelector("button")) { e.preventDefault(); box.querySelector("button").focus(); }
+    };
+    box.onkeydown = function (e) {
+      var all = Array.prototype.slice.call(box.querySelectorAll("button")), i = all.indexOf(document.activeElement);
+      var to = e.key === "ArrowDown" ? all[i + 1] : e.key === "ArrowUp" ? all[i - 1] || input : null;
+      if (to) { e.preventDefault(); to.focus(); }
+      if (e.key === "Escape") { input.focus(); box.hidden = true; }
+    };
+  }
+  function plain(t) { return t.replace(/ 전체$/, "").replace(/\s/g, ""); }
+  function unique(list) { return list.filter(function (x, i) { return list.indexOf(x) === i; }); }
+
+  // 지역 ("성동구", "성수동" 모두 가능)
+  var REGIONS = [];
+  SPACES.forEach(function (s) {
+    var p = s.area.split(" ");
+    REGIONS.push(p[0] + " 전체", p[0] + " " + p[1], s.area);
+  });
+  REGIONS = unique(REGIONS).sort();
+  suggester("q-region", "suggest", function (key) {
+    return REGIONS.filter(function (r) { return key ? plain(r).indexOf(plain(key)) !== -1 : r.split(" ").length === 2; });
+  }, function () { q.region = $("q-region").value; applyNow(); });
+
+  // 시설: 유형, 용도, 비품 이름으로 찾는다
+  var FACILITIES = TYPES.concat(Object.keys(USES), POPULAR);
+  SPACES.forEach(function (s) { s.things.forEach(function (t) { FACILITIES.push(t.replace(/ \d+(대|개|구|인분)$/, "")); }); });
+  FACILITIES = unique(FACILITIES);
+  function squeeze(t) { return t.toLowerCase().replace(/\s/g, ""); }
+  suggester("q-text", "text-suggest", function (key) {
+    var note = $("page-list").hidden ? [{ title: "엔터를 누르거나 낱말을 고르면 목록에서 찾습니다" }] : [];
+    return note.concat(key ? FACILITIES.filter(function (f) { return squeeze(f).indexOf(squeeze(key)) !== -1; }).slice(0, 10) : [{ title: "공간 유형" }].concat(TYPES, { title: "많이 찾는 시설" }, POPULAR));
+  }, function () { q.text = $("q-text").value; $("text-clear").hidden = false; toList(); });
+  function searchWords(s) {
+    var words = [s.name, s.type, s.area].concat(s.things);
+    Object.keys(USES).forEach(function (u) { if (USES[u].indexOf(s.type) !== -1) words.push(u); });
+    Object.keys(AMENITIES).forEach(function (g) { Object.keys(AMENITIES[g]).forEach(function (n) { if (AMENITIES[g][n](s)) words.push(n); }); });
+    if (hasAmenity(s, "와이파이")) words.push("wifi wi-fi");
+    return words.join(" ").toLowerCase();
+  }
+
+  document.addEventListener("focusin", closePopups);
+  document.addEventListener("click", closePopups);
+  function closePopups(e) {
+    if (!e.target.closest(".region")) $("suggest").hidden = true;
+    if (!e.target.closest(".search")) $("text-suggest").hidden = true;
+    if (!e.target.closest(".menu")) openMenu(false);
+  }
+  function openMenu(on) { $("menu-list").hidden = !on; $("menu-button").setAttribute("aria-expanded", on); }
+  $("menu-button").onclick = function () { openMenu($("menu-list").hidden); };
+
+  function options(id, from, to, value, empty) {
+    var html = '<option value="">' + empty + "</option>";
+    for (var h = from; h <= to; h++) html += '<option value="' + h + '">' + hh(h) + "</option>";
+    $(id).innerHTML = html;
+    $(id).value = value === null ? "" : value;
+  }
+  function drawPanel() {
+    $("q-region").value = q.region;
+    $("q-date").value = q.date;
+    options("q-start", OPEN, CLOSE - 1, q.start, "시작");
+    options("q-end", (q.start === null ? OPEN : q.start) + 1, CLOSE, q.end, "종료");
+    drawPeople();
+  }
+  function drawPeople() {
+    $("q-people").textContent = q.people + "명";
+    $("q-minus").disabled = q.people <= 1;
+    $("q-plus").disabled = q.people >= MAX_PEOPLE;
+  }
+  $("q-region").addEventListener("input", function () { q.region = typed("q-region"); applySoon(); });
+  $("q-date").onchange = function () { q.date = this.value; checkWhen(); applyNow(); };
+  $("q-start").onchange = function () {
+    q.start = this.value === "" ? null : +this.value;
+    if (q.start === null) q.end = null;
+    else if (q.end === null || q.end <= q.start) q.end = Math.min(q.start + 2, CLOSE);   // 종료 시간은 2시간 뒤로 맞춰 준다
+    options("q-end", (q.start === null ? OPEN : q.start) + 1, CLOSE, q.end, "종료");
+    checkWhen();
+    applyNow();
+  };
+  $("q-end").onchange = function () {
+    q.end = this.value === "" ? null : +this.value;
+    if (q.end !== null && q.start === null) { q.start = Math.max(q.end - 2, OPEN); drawPanel(); }
+    checkWhen();
+    applyNow();
+  };
+  function checkWhen() {
+    say("q-tip", q.date === "" && q.start !== null ? "날짜도 고르면 그 시간에 비어 있는 공간만 보여 드립니다." : "");
+    say("q-error", q.date !== "" && !validDate(q.date) ? "날짜는 오늘부터 " + longDate(addDays(today(), OPEN_DAYS)) + "까지 고를 수 있습니다."
+      : (q.start === null) !== (q.end === null) ? "종료 시간도 골라 주세요." : "");
+  }
+  $("q-minus").onclick = function () { q.people--; drawPeople(); applyNow(); };
+  $("q-plus").onclick = function () { q.people++; drawPeople(); applyNow(); };
+  $("panel").onsubmit = function (e) { e.preventDefault(); applyNow(); };
+
+  // 휴대폰에서는 조건을 한 줄로 접어 두고, 누르면 펼친다 (넓은 화면에서는 늘 펼쳐져 있다)
+  function openPanel(open) {
+    document.body.classList.toggle("collapsed", !open);
+    $("edit").textContent = open ? "접기" : "조건 수정";
+    $("edit").setAttribute("aria-expanded", open);
+  }
+  $("edit").onclick = function () { openPanel(document.body.classList.contains("collapsed")); };
+  $("empty-edit").onclick = function () {
+    openPanel(true);
+    $("conditions").scrollIntoView();
+    $("q-region").focus({ preventScroll: true });
+  };
+
+  $("search").onsubmit = function (e) {
+    e.preventDefault();
+    q.text = typed("q-text");
+    $("q-text").blur();
+    toList();
+  };
+  $("q-text").addEventListener("input", function () {
+    $("text-clear").hidden = this.value === "";
+    q.text = typed("q-text");
+    applySoon();
+  });
+  $("text-clear").onclick = function () { $("q-text").value = q.text = ""; this.hidden = true; $("q-text").focus(); applyNow(); };
+  function toList() { if (location.hash) { listScroll = 0; location.hash = ""; } else applyNow(); }
+  $("m-guide").onclick = function () { openMenu(false); $("guide").showModal(); };
+  $("m-help").onclick = function () { openMenu(false); $("help").showModal(); };
+  document.querySelectorAll("[data-close]").forEach(function (b) { b.onclick = function () { b.closest("dialog").close(); }; });
+  $("promo-go").onclick = function () { $("q-text").value = q.text = "연말 모임"; $("text-clear").hidden = false; applyNow(); };
+  $("promo-close").onclick = function () { $("promo").hidden = true; };
+
+  // ───── 목록 ─────
+  function matches(s, f) {
+    f = f || q;
+    var total = cost(s).total;
+    if (f.min !== null && total < f.min || f.max !== null && total > f.max) return false;
+    if (!f.am.every(function (name) { return hasAmenity(s, name); })) return false;
+    if (q.region && plain(s.area).indexOf(plain(q.region)) === -1) return false;
+    if (q.text) {
+      var words = searchWords(s);
+      if (!q.text.toLowerCase().split(/\s+/).every(function (w) { return words.indexOf(w) !== -1; })) return false;
+    }
+    if (q.people > s.max) return false;
+    if (!hasTime() && validDate(q.date)) {   // 날짜만 골랐으면 그날 빈 시간이 있는 공간만
+      for (var h = OPEN, open = false; h + s.min <= CLOSE; h++) open = open || rangeFree(s, q.date, h, h + s.min);
+      return open;
+    }
+    return !hasTime() || (q.end - q.start >= s.min && rangeFree(s, q.date, q.start, q.end));
+  }
+  function go(s) { listScroll = window.scrollY; location.hash = "space-" + s.id; }
+  function drawApplied() {
+    function set(sel, on) { document.querySelector(sel).classList.toggle("set", on); }
+    set(".region", q.region !== "");
+    set(".when", validDate(q.date));
+    set(".time", hasTime());
+    set(".people", q.people !== blank().people);
+    $("reset").disabled = !(q.region || q.text || q.date || q.start !== null || q.people !== blank().people || filterCount());
+  }
+  function clearAll() {
+    clearTimeout(typing);
+    q = blank();
+    $("q-text").value = "";
+    $("text-clear").hidden = true;
+    drawPanel();
+    checkWhen();
+  }
+  $("reset").onclick = function () { clearAll(); drawList(); $("q-region").focus({ preventScroll: true }); $("suggest").hidden = true; };
+  function drawList() {
+    drawApplied();
+    var time = hasTime();
+    $("summary-text").textContent = [
+      q.region || "전체 지역",
+      validDate(q.date) ? (toDate(q.date).getMonth() + 1) + "/" + toDate(q.date).getDate() + (time ? " " + q.start + "~" + q.end + "시" : "") : "날짜 미정",
+      q.people + "명"
+    ].concat(filterCount() ? "필터 " + filterCount() : []).join(" · ");
+
+    var found = SPACES.filter(function (s) { return matches(s); });
+    var ads = found.filter(function (s) { return s.ad; });
+    var list = found.filter(function (s) { return !s.ad; }).sort(SORTS[$("sort").value]);
+
+    $("ads-row").innerHTML = "";
+    $("ads").hidden = !ads.length;
+    ads.slice(0, 5).forEach(function (s) { $("ads-row").appendChild(card(s, true)); });
+
+    $("count").textContent = "공간 " + list.length + "곳";
+    $("empty").hidden = list.length > 0;
+    say("sort-note", $("sort").value === "reco" && list.length ? "추천순은 별점과 후기 수를 함께 반영합니다. 광고는 순서에 영향을 주지 않습니다." : "");
+    drawChips();
+    $("cards").innerHTML = "";
+    list.forEach(function (s) { $("cards").appendChild(card(s, false)); });
+  }
+  function card(s, ad) {
+    var c = cost(s), r = refund(s), b = document.createElement("button"), time = hasTime();
+    b.type = "button";
+    b.className = "card";
+    b.innerHTML = '<span class="art">' + art(s) + (ad ? '<span class="tag">광고</span>' : "") + '</span><span class="name">' + s.name + "</span>" +
+      '<span class="meta">' + s.area + " · 최대 " + s.max + "명 · ★ " + s.rating + " (" + s.reviews + ")" + ($("sort").value === "booked" ? " · 예약 " + orders(s) + "회" : "") + "</span>" +
+      '<span class="price">' + won(c.total) + " <small>" + q.people + "명 · " + (time ? (q.end - q.start) + "시간 총액" : "1시간 기준" + (s.min > 1 ? ", 최소 " + s.min + "시간" : "")) + "</small></span>" +
+      '<span class="extra">' + (c.over ? "추가 인원 " + c.over + "명 요금 " + won(c.extra) + " 포함" : s.base + "명까지 포함, 초과 1인당 " + won(s.extra)) + "</span>" +
+      '<span class="free' + (r.late ? " late" : "") + '">' + r.text + "</span>";
+    b.onclick = function () { go(s); };
+    return b;
+  }
+  $("sort").onchange = drawList;
+
+  // ───── 필터 ─────
+  var draft = null;   // 창에서 고르는 중인 값. "보기"를 눌러야 적용된다
+  function priceText(f) {
+    return f.min !== null && f.max !== null ? won(f.min) + " ~ " + won(f.max) : f.min !== null ? won(f.min) + " 이상" : won(f.max) + " 이하";
+  }
+  function hasPrice(f) { return f.min !== null || f.max !== null; }
+  function filterCount() { return q.am.length + (hasPrice(q) ? 1 : 0); }
+  function drawChips() {
+    var n = filterCount();
+    $("filter-label").textContent = n ? "필터 " + n : "필터";
+    $("filter-open").classList.toggle("active", n > 0);
+    $("chips").innerHTML = "";
+    $("chips").hidden = !n;
+    function chip(text, off, cls) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.textContent = text;
+      if (cls) b.className = cls; else b.setAttribute("aria-label", text.replace(" ✕", "") + " 필터 해제");
+      b.onclick = function () { off(); drawList(); $("filter-open").focus({ preventScroll: true }); };
+      $("chips").appendChild(b);
+    }
+    if (hasPrice(q)) chip(priceText(q) + " ✕", function () { q.min = q.max = null; });
+    q.am.forEach(function (name) { chip(name + " ✕", function () { q.am = q.am.filter(function (x) { return x !== name; }); }); });
+    if (n) chip("모두 해제", function () { q.min = q.max = null; q.am = []; }, "clear");
+  }
+  Object.keys(AMENITIES).forEach(function (g) {
+    var h = document.createElement("h3"), box = document.createElement("div");
+    h.textContent = g;
+    box.className = "checks";
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", g);
+    Object.keys(AMENITIES[g]).forEach(function (name) {
+      var label = document.createElement("label");
+      label.innerHTML = '<input type="checkbox" value="' + name + '"><span>' + name + "</span>";
+      box.appendChild(label);
+    });
+    $("f-groups").appendChild(h);
+    $("f-groups").appendChild(box);
+  });
+  function readDraft() {
+    function num(id) { var t = $(id).value.replace(/[^0-9]/g, ""); return t === "" ? null : +t; }
+    draft = { min: num("f-min"), max: num("f-max"), am: Array.prototype.map.call($("f-groups").querySelectorAll("input:checked"), function (x) { return x.value; }) };
+    var bad = draft.min !== null && draft.max !== null && draft.min > draft.max;
+    say("f-error", bad ? "최소 가격이 최대 가격보다 큽니다." : "");
+    $("f-apply").disabled = bad;
+    $("f-apply").textContent = "공간 " + (bad ? 0 : SPACES.filter(function (s) { return !s.ad && matches(s, draft); }).length) + "곳 보기";
+  }
+  function fillDraft(f) {
+    $("f-min").value = f.min === null ? "" : f.min.toLocaleString();
+    $("f-max").value = f.max === null ? "" : f.max.toLocaleString();
+    $("f-groups").querySelectorAll("input").forEach(function (x) { x.checked = f.am.indexOf(x.value) !== -1; });
+    readDraft();
+  }
+  $("filter-open").onclick = function () {
+    $("price-basis").textContent = "(" + q.people + "명, " + (hasTime() ? (q.end - q.start) + "시간 총액" : "1시간 요금") + " 기준)";
+    fillDraft(q);
+    $("filter").showModal();
+  };
+  ["f-min", "f-max"].forEach(function (id) {
+    $(id).oninput = function () {
+      var t = this.value.replace(/[^0-9]/g, "").slice(0, 8);
+      this.value = t === "" ? "" : (+t).toLocaleString();
+      readDraft();
+    };
+  });
+  $("f-groups").onchange = readDraft;
+  $("f-reset").onclick = function () { fillDraft(blank()); };
+  $("f-apply").onclick = function () {
+    q.min = draft.min;
+    q.max = draft.max;
+    q.am = draft.am;
+    $("filter").close();
+    drawList();
+  };
+  $("filter").onclick = function (e) { if (e.target === this) this.close(); };   // 바깥을 누르면 적용하지 않고 닫기
+
+  // ───── 상세 ─────
+  function openSpace(s) {
+    space = s;
+    if (q.people > s.max) q.people = s.max;
+    if (q.date && !validDate(q.date)) q.date = "";
+    if (hasTime() && !rangeFree(s, q.date, q.start, q.end)) q.start = q.end = null;
+    if (!q.date) q.start = q.end = null;
+    $("s-art").innerHTML = art(s);
+    $("s-name").textContent = s.name;
+    $("s-meta").textContent = s.area + " · ★ " + s.rating + " (" + s.reviews + ")" + (s.ad ? " · 광고" : "");
+    $("s-facts").innerHTML = rowsHtml([
+      ["인원", "최대 " + s.max + "명"], ["크기", s.size + "㎡ (약 " + Math.round(s.size / 3.3) + "평)"],
+      ["주차", s.park], ["음식", s.food]
+    ]);
+    say("s-error", "");
+    drawBook();
+  }
+  function drawMore() {
+    var s = space, opened = {};
+    $("more").querySelectorAll("details").forEach(function (d, i) { opened[i] = d.open; });
+    var d = q.date ? toDate(q.date) : null;
+    function until(n) { return d ? longDate(addDays(d, -n)) + "까지" : "이용 " + n + "일 전까지"; }
+    var refundRows = ["<li>" + until(s.free) + ": 전액 환불</li>"];
+    if (s.half < s.free) refundRows.push("<li>" + (s.half === 0 && !d ? "이용 당일까지" : until(s.half)) + ": 50% 환불</li>");
+    refundRows.push("<li>그 이후: 환불 불가</li>");
+    var parts = [
+      ["비품·시설 " + s.things.length + "가지", "<ul>" + s.things.map(function (t) { return "<li>" + t + "</li>"; }).join("") + "</ul>"],
+      ["이용 규칙", "<ul><li>준비와 정리 시간도 이용 시간에 포함됩니다.</li><li>주류 반입은 " + (hasAmenity(s, "주류 반입") ? "가능" : "불가능") + "하고, 반려동물 동반은 " + (hasAmenity(s, "반려동물 동반") ? "가능" : "불가능") + "합니다.</li><li>실내에서는 금연입니다.</li><li>파손되면 호스트에게 바로 알려 주세요.</li></ul>"],
+      ["환불 규정", "<ul>" + refundRows.join("") + "</ul>"],
+      ["위치 안내", "<p>" + s.area + "에 있습니다. 자세한 주소는 예약한 뒤에 안내합니다.</p>"]
+    ];
+    $("more").innerHTML = parts.map(function (p, i) { return "<details" + (opened[i] ? " open" : "") + "><summary>" + p[0] + "</summary>" + p[1] + "</details>"; }).join("");
+  }
+  function billRows(s) {
+    var c = cost(s), hours = q.end - q.start;
+    return rowsHtml([
+      [won(s.price) + " × " + hours + "시간", won(c.room)],
+      [c.over ? "추가 인원 " + c.over + "명 × " + won(s.extra) : "추가 인원", c.over ? won(c.extra) : "없음"],
+      ["총액", won(c.total), "total"]
+    ]);
+  }
+  function drawBook() {
+    var s = space, c = cost(s), box = $("slots");
+    $("s-date").value = q.date;
+    box.innerHTML = "";
+    for (var h = OPEN; h < CLOSE; h++) (function (h) {
+      var b = document.createElement("button"), why = q.date ? blocked(s, q.date, h) : "";
+      var on = q.start !== null && h >= q.start && h < q.end;
+      b.type = "button";
+      b.className = "slot" + (on ? " on" : "");
+      b.disabled = !q.date || why !== "";
+      b.setAttribute("aria-pressed", on);
+      b.innerHTML = hh(h) + (why ? "<small>" + why + "</small>" : "");
+      b.onclick = function () { pick(h); };
+      box.appendChild(b);
+    })(h);
+    $("slot-hint").textContent = !q.date ? "날짜를 고르면 빈 시간이 바로 보입니다."
+      : q.start === null ? "시작할 시간을 누르세요. 최소 " + s.min + "시간부터 예약할 수 있습니다."
+      : hh(q.start) + " 입실, " + hh(q.end) + " 퇴실 (" + (q.end - q.start) + "시간). 뒤 시간을 누르면 늘어납니다.";
+    $("s-people").textContent = q.people + "명";
+    $("s-minus").disabled = q.people <= 1;
+    $("s-plus").disabled = q.people >= s.max;
+    $("people-hint").textContent = "기본 " + s.base + "명, " + (s.base + 1) + "명째부터 1인당 " + won(s.extra) + " (1회)";
+    $("bill").hidden = !hasTime();
+    if (hasTime()) $("bill").innerHTML = billRows(s);
+    showRefund("s-cancel", s);
+    $("b-text").textContent = hasTime() ? shortDate(toDate(q.date)) + " " + q.start + "~" + q.end + "시 · " + q.people + "명 총액" : q.people + "명 · 1시간 기준";
+    $("b-total").textContent = won(c.total);
+    drawMore();
+  }
+  // 첫 번째로 누르면 시작(최소 시간만큼), 뒤 시간을 누르면 거기까지 늘린다
+  function pick(h) {
+    say("s-error", "");
+    if (q.start !== null && h >= q.end && rangeFree(space, q.date, q.start, h + 1)) q.end = h + 1;
+    else {
+      var end = h + space.min;
+      if (end > CLOSE || !rangeFree(space, q.date, h, end)) {
+        say("s-error", hh(h) + "부터는 최소 이용 시간인 " + space.min + "시간을 이어서 쓸 수 없습니다. 다른 시간을 골라 주세요.");
+        return;
+      }
+      q.start = h;
+      q.end = end;
+    }
+    var focus = h - OPEN;
+    drawBook();
+    $("slots").children[focus].focus({ preventScroll: true });
+  }
+  // 날짜 칸은 글자, 이름표, 여백 어디를 눌러도 달력을 연다
+  ["q-date", "s-date"].forEach(function (id) {
+    var input = $(id), box = input.closest(".box");
+    function openCalendar() {
+      input.focus({ preventScroll: true });
+      try { input.showPicker(); } catch (e) {}   // 지원하지 않는 브라우저에서는 기본 동작을 쓴다
+    }
+    input.addEventListener("click", openCalendar);   // 이름표를 누른 것도 여기로 전달된다
+    if (box) box.addEventListener("click", function (e) { if (e.target === box) openCalendar(); });
+  });
+  $("s-date").min = $("q-date").min = toKey(today());
+  $("s-date").max = $("q-date").max = toKey(addDays(today(), OPEN_DAYS));
+  $("s-date").onchange = function () {
+    q.date = validDate(this.value) ? this.value : "";
+    var lost = q.start !== null && (!q.date || !rangeFree(space, q.date, q.start, q.end));
+    if (lost) q.start = q.end = null;
+    say("s-error", lost && q.date ? "고른 시간에 이미 예약이 있어 시간 선택을 해제했습니다." : "");
+    drawBook();
+  };
+  $("s-minus").onclick = function () { q.people--; drawBook(); };
+  $("s-plus").onclick = function () { q.people++; drawBook(); };
+
+  // ───── 예약: 여기서만 로그인이 필요하다 ─────
+  $("reserve").onclick = function () {
+    var bad = !q.date ? "날짜를 골라 주세요." : q.start === null ? "이용할 시간을 골라 주세요."
+      : q.end - q.start < space.min ? "이 공간은 최소 " + space.min + "시간부터 예약할 수 있습니다." : "";
+    say("s-error", bad);
+    if (bad) { $(q.date ? "slots" : "s-date").scrollIntoView({ block: "center" }); return; }
+    if (loggedIn) openConfirm();
+    else openLogin(openConfirm);
+  };
+  function openLogin(next) {
+    afterLogin = next;
+    $("login-text").textContent = (next ? "예약하려면 로그인이 필요합니다. 고른 날짜와 시간은 그대로 유지됩니다. " : "공간 검색과 빈 시간 확인은 로그인 없이 할 수 있습니다. ") + "수업용 시안이라 아이디나 비밀번호를 입력하지 않고 체험용 아이디 " + USER_ID + "로 로그인합니다.";
+    $("login").showModal();
+  }
+  function setLogin(on) {
+    loggedIn = on;
+    try { sessionStorage.setItem("moyeo-login", on ? "1" : ""); } catch (e) {}
+    $("login-top").hidden = on;
+    $("user").hidden = $("my-top").hidden = $("logout").hidden = !on;
+    $("user-id").textContent = on ? USER_ID : "";
+    document.querySelector(".bar").classList.toggle("logged", on);
+  }
+  $("login-top").onclick = function () { openLogin(null); };
+  $("my-top").onclick = $("done-my").onclick = function () { location.hash = "my"; };
+  $("my-login-go").onclick = function () { openLogin(drawMy); };
+  $("logout").onclick = function () { setLogin(false); home(); };
+
+  // 마이페이지
+  function spaceOf(b) { return SPACES.filter(function (s) { return s.id === b.id; })[0]; }
+  function timeOf(b, h) { var d = toDate(b.date); return new Date(d.getFullYear(), d.getMonth(), d.getDate(), h); }
+  function upcoming(b) { return !b.canceled && timeOf(b, b.end) > new Date(); }
+  function drawMy() {
+    $("my-body").hidden = !loggedIn;
+    $("my-login").hidden = loggedIn;
+    if (!loggedIn) return;
+    var next = bookings.filter(upcoming).sort(function (a, b) { return timeOf(a, a.start) - timeOf(b, b.start); });
+    var past = bookings.filter(function (b) { return !upcoming(b); }).sort(function (a, b) { return timeOf(b, b.start) - timeOf(a, a.start); });
+    $("my-body").innerHTML = "";
+    section("다가오는 예약", next, "다가오는 예약이 없습니다.");
+    section("지난 예약·취소한 예약", past, "지난 예약이 없습니다.");
+  }
+  function section(title, list, none) {
+    var h = document.createElement("h2");
+    h.textContent = title + " " + list.length + "건";
+    $("my-body").appendChild(h);
+    if (list.length) list.forEach(function (b) { $("my-body").appendChild(bookingCard(b)); });
+    else {
+      var p = document.createElement("p");
+      p.className = "none";
+      p.textContent = none;
+      $("my-body").appendChild(p);
+    }
+  }
+  function bookingRows(b) {
+    var d = toDate(b.date);
+    return [["예약번호", b.no], ["날짜", d.getFullYear() + "년 " + longDate(d) + " (" + WEEK[d.getDay()] + ")"], ["시간", hh(b.start) + " ~ " + hh(b.end)], ["인원", b.people + "명"], ["총액", won(b.total)]];
+  }
+  function bookingCard(b) {
+    var s = spaceOf(b), card = document.createElement("article"), started = timeOf(b, b.start) <= new Date();
+    var state = b.canceled ? ["취소됨", "off"] : !upcoming(b) ? ["이용 완료", "done-state"] : started ? ["이용 중", ""] : ["예약 확정", ""];
+    var last = b.canceled ? ["환불", b.refund ? won(b.refund) : "없음"] : !started ? ["취소", refund(s, b.date).text] : null;
+    card.className = "booking";
+    card.innerHTML = '<span class="art">' + art(s) + '</span><div><span class="state ' + state[1] + '">' + state[0] + "</span><h3>" + s.name + "</h3>" +
+      '<dl class="rows">' + rowsHtml(bookingRows(b).concat(last ? [last] : [])) + '</dl><div class="two"><button type="button" class="line-button">공간 보기</button></div></div>';
+    card.querySelector(".line-button").onclick = function () { location.hash = "space-" + s.id; };
+    if (!b.canceled && !started) {
+      var c = document.createElement("button");
+      c.type = "button";
+      c.className = "danger";
+      c.textContent = "예약 취소";
+      c.onclick = function () { askCancel(b); };
+      card.querySelector(".two").appendChild(c);
+    }
+    return card;
+  }
+  function askCancel(b) {
+    var s = spaceOf(b), rate = refundRate(s, b.date), back = b.total * rate / 100;
+    $("cancel-rows").innerHTML = rowsHtml([["공간", s.name]].concat(bookingRows(b).slice(1, 3), [["환불 금액", won(back) + " (" + (rate === 100 ? "전액" : rate + "%") + ")"]]));
+    $("cancel-go").onclick = function () {
+      $("cancel").close();
+      if (timeOf(b, b.start) > new Date()) {
+        b.canceled = true;
+        b.refund = back;
+        saveBookings();
+      }
+      drawMy();
+      window.scrollTo(0, 0);
+    };
+    $("cancel").showModal();
+  }
+  $("cancel-close").onclick = function () { $("cancel").close(); };
+
+  $("login-close").onclick = function () { $("login").close(); };
+  $("login-go").onclick = function () {
+    setLogin(true);
+    $("login").close();
+    if (afterLogin) afterLogin();
+  };
+  function infoRows(s) {
+    return rowsHtml([
+      ["공간", s.name], ["날짜", longDate(toDate(q.date)) + " (" + WEEK[toDate(q.date).getDay()] + ")"],
+      ["시간", hh(q.start) + " ~ " + hh(q.end)], ["인원", q.people + "명"]
+    ]);
+  }
+  function openConfirm() {
+    $("confirm-rows").innerHTML = infoRows(space);
+    $("confirm-bill").innerHTML = billRows(space);
+    showRefund("confirm-cancel", space);
+    $("confirm-go").textContent = won(cost(space).total) + " 예약 확정";
+    $("confirm").showModal();
+  }
+  $("confirm-close").onclick = function () { $("confirm").close(); };
+  $("confirm-go").onclick = function () {
+    $("confirm").close();
+    $("done-rows").innerHTML = infoRows(space) + rowsHtml([["총액", won(cost(space).total)]]);
+    showRefund("done-cancel", space);
+    bookings.push({ no: String(Date.now()).slice(-8), id: space.id, date: q.date, start: q.start, end: q.end, people: q.people, total: cost(space).total });
+    saveBookings();
+    q.start = q.end = null;
+    last = true;
+    location.replace("#done");
+  };
+
+  // ───── 화면 이동 (브라우저의 뒤로 가기도 동작) ─────
+  function route() {
+    var m = /^#space-(\d+)$/.exec(location.hash);
+    var s = m && SPACES.filter(function (x) { return x.id === +m[1]; })[0];
+    var name = s ? "space" : location.hash === "#done" && last ? "done" : location.hash === "#my" ? "my" : "list";
+    document.querySelectorAll("dialog[open]").forEach(function (d) { d.close(); });
+    ["list", "space", "done", "my"].forEach(function (p) { $("page-" + p).hidden = p !== name; });
+    $("tools").hidden = name !== "list";
+    if (s) openSpace(s);
+    if (name === "my") drawMy();
+    if (name === "list") { drawPanel(); checkWhen(); drawList(); }
+    window.scrollTo(0, name === "list" ? listScroll : 0);
+  }
+  // 홈: 조건을 모두 비우고 전체 목록으로
+  function home() {
+    clearAll();
+    $("sort").value = "reco";
+    listScroll = 0;
+    openPanel(false);
+    if (location.hash) location.hash = "";
+    else route();
+  }
+  $("logo").onclick = $("done-home").onclick = home;
+  $("back").onclick = function () { location.hash = ""; };
+  window.addEventListener("hashchange", route);
+  try { setLogin(sessionStorage.getItem("moyeo-login") === "1"); } catch (e) {}
+  openPanel(false);
+  route();
+</script>
+</body>
+</html>
