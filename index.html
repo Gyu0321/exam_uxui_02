@@ -34,6 +34,11 @@
   .logo { white-space: nowrap; min-height: 44px; padding: 0; border: 0; background: none; font-size: 20px; font-weight: 800; color: var(--main); }
   .account { display: flex; justify-content: flex-end; align-items: center; gap: 10px; font-size: 14px; }
   .line-button { min-height: 44px; padding: 0 16px; border: 1px solid var(--main); border-radius: 8px; background: #fff; color: var(--main); font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .solid.small { min-height: 44px; padding: 0 16px; font-size: 15px; white-space: nowrap; }
+  .id-field { margin-top: 14px; }
+  .id-field input { width: 100%; height: 48px; padding: 0 12px; border: 1px solid #b9c2cc; border-radius: 8px; font-size: 16px; }
+  .switch-line { margin: 16px 0 0 !important; text-align: center; color: var(--sub); }
+  .switch-line button { min-height: 44px; padding: 0 6px; border: 0; background: none; color: var(--main); font-weight: 700; }
   .user { white-space: nowrap; font-size: 15px; }
   .plain-button { min-height: 44px; padding: 0 8px; border: 0; border-radius: 8px; background: none; color: var(--sub); font-size: 15px; font-weight: 700; white-space: nowrap; }
   .plain-button:hover { background: var(--soft); }
@@ -222,13 +227,13 @@
     .ads-row .card:nth-child(n) { display: block; flex: 0 0 200px; }
     .bar { grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; min-height: 56px; }
     .brand { gap: 0; }
-    /* 로그인하면 아이디·마이페이지·로그아웃이 윗줄로 간다. 목록을 내리면 윗줄은 올라가고 검색 줄만 고정된다 */
-    .bar.logged { grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; padding-bottom: 6px; }
-    .bar.logged .account { grid-column: 1 / -1; order: -1; height: 48px; border-bottom: 1px solid var(--line); }
-    .bar.logged .brand, .bar.logged .search { margin-top: 6px; }
-    .bar.logged .user { margin-right: auto; }
-    .bar.logged .account .line-button { min-height: 40px; }
-    header:has(.logged) { top: -48px; }
+    /* 계정 버튼은 윗줄에 둔다. 목록을 내리면 윗줄은 올라가고 로고와 검색 줄만 고정된다 */
+    .bar { grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; padding-bottom: 6px; }
+    .bar .account { grid-column: 1 / -1; order: -1; height: 48px; border-bottom: 1px solid var(--line); }
+    .bar .brand, .bar .search { margin-top: 6px; }
+    .bar .user { margin-right: auto; }
+    .bar .account .line-button, .bar .account .solid { min-height: 40px; }
+    header { top: -48px; }
     .region { flex-basis: 100%; }
     .when, .time { flex: 1 1 240px; }
     .collapsed .fields { display: none; }
@@ -253,7 +258,7 @@
     .account .line-button { padding: 0 10px; font-size: 14px; }
     /* 검색할 때는 검색창이 한 줄 전체를 쓴다 */
     .bar:has(.search:focus-within) { grid-template-columns: minmax(0, 1fr); }
-    .bar:has(.search:focus-within) .brand, .bar:not(.logged):has(.search:focus-within) .account { display: none; }
+    .bar:has(.search:focus-within) .brand { display: none; }
     .filter-body { padding: 20px 16px 8px; }
     .filter-foot { padding: 12px 16px; }
     .bar, main, .wrap { padding-left: 16px; padding-right: 16px; }
@@ -292,6 +297,7 @@
       <button type="button" class="line-button" id="my-top" hidden>마이페이지</button>
       <button type="button" class="plain-button" id="logout" hidden>로그아웃</button>
       <button type="button" class="line-button" id="login-top">로그인</button>
+      <button type="button" class="solid small" id="join-top">회원가입</button>
     </div>
   </div>
 </header>
@@ -472,10 +478,36 @@
 <dialog id="login" aria-labelledby="login-title">
   <h2 id="login-title">로그인</h2>
   <p id="login-text"></p>
-  <div class="two">
-    <button type="button" class="line-button" id="login-close">닫기</button>
-    <button type="button" class="solid" id="login-go">체험용으로 로그인</button>
-  </div>
+  <form id="login-form" novalidate>
+    <div class="id-field">
+      <label class="label" for="login-id">아이디</label>
+      <input id="login-id" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="login-error">
+      <p class="error" id="login-error" role="alert" hidden></p>
+    </div>
+    <div class="two">
+      <button type="button" class="line-button" id="login-close">닫기</button>
+      <button type="submit" class="solid" id="login-go">로그인</button>
+    </div>
+  </form>
+  <p class="switch-line">처음이신가요? <button type="button" id="to-join">회원가입</button></p>
+</dialog>
+
+<dialog id="join" aria-labelledby="join-title">
+  <h2 id="join-title">회원가입</h2>
+  <p>수업용 시안이라 아이디만 정하면 됩니다. 비밀번호와 개인정보는 받지 않습니다.</p>
+  <form id="join-form" novalidate>
+    <div class="id-field">
+      <label class="label" for="join-id">아이디</label>
+      <input id="join-id" type="text" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="12" aria-describedby="join-rule join-error">
+      <p class="hint" id="join-rule">영문 소문자와 숫자로 4~12자</p>
+      <p class="error" id="join-error" role="alert" hidden></p>
+    </div>
+    <div class="two">
+      <button type="button" class="line-button" id="join-close">닫기</button>
+      <button type="submit" class="solid" id="join-go">가입하고 로그인</button>
+    </div>
+  </form>
+  <p class="switch-line">이미 가입하셨나요? <button type="button" id="to-login">로그인</button></p>
 </dialog>
 
 <dialog id="cancel" aria-labelledby="cancel-title">
@@ -578,7 +610,12 @@
   // 목록과 상세가 함께 쓰는 조건. end는 끝나는 시각
   function blank() { return { text: "", region: "", date: "", start: null, end: null, people: 2, min: null, max: null, am: [] }; }
   var q = blank();
-  var USER_ID = "guest01";   // 체험용 아이디
+  // 이 브라우저에 가입된 아이디. guest01은 처음부터 있는 체험용 아이디
+  var users = ["guest01"], USER_ID = "guest01";
+  try {
+    users = JSON.parse(localStorage.getItem("moyeo-users")) || users;
+    USER_ID = users[users.length - 1];
+  } catch (e) {}
   var space = null, loggedIn = false, afterLogin = null, last = null;
   var listScroll = 0, bookings = [];
   // 예약은 이 브라우저에만 저장한다. 저장할 수 없는 환경에서는 화면을 닫을 때까지만 유지된다
@@ -1136,21 +1173,56 @@
   };
   function openLogin(next) {
     afterLogin = next;
-    $("login-text").textContent = (next ? "예약하려면 로그인이 필요합니다. 고른 날짜와 시간은 그대로 유지됩니다. " : "공간 검색과 빈 시간 확인은 로그인 없이 할 수 있습니다. ") + "수업용 시안이라 아이디나 비밀번호를 입력하지 않고 체험용 아이디 " + USER_ID + "로 로그인합니다.";
+    $("login-text").textContent = (next ? "예약하려면 로그인이 필요합니다. 고른 날짜와 시간은 그대로 유지됩니다. " : "공간 검색과 빈 시간 확인은 로그인 없이 할 수 있습니다. ") + "수업용 시안이라 비밀번호는 받지 않습니다.";
+    $("login-id").value = USER_ID;
+    say("login-error", "");
     $("login").showModal();
   }
-  function setLogin(on) {
+  // id가 빈 문자열이면 로그아웃
+  function setLogin(id) {
+    var on = id !== "";
     loggedIn = on;
-    try { sessionStorage.setItem("moyeo-login", on ? "1" : ""); } catch (e) {}
-    $("login-top").hidden = on;
+    if (on) USER_ID = id;
+    try { sessionStorage.setItem("moyeo-login", id); } catch (e) {}
+    $("login-top").hidden = $("join-top").hidden = on;
     $("user").hidden = $("my-top").hidden = $("logout").hidden = !on;
-    $("user-id").textContent = on ? USER_ID : "";
-    document.querySelector(".bar").classList.toggle("logged", on);
+    $("user-id").textContent = id;
   }
+  function enter(id) {
+    setLogin(id);
+    if (!$("page-my").hidden) drawMy();
+    if (afterLogin) afterLogin();
+  }
+  function openJoin(next) {
+    afterLogin = next;
+    $("join-id").value = "";
+    say("join-error", "");
+    $("join").showModal();
+  }
+  $("join-top").onclick = function () { openJoin(null); };
+  $("to-join").onclick = function () { $("login").close(); openJoin(afterLogin); };
+  $("to-login").onclick = function () { $("join").close(); openLogin(afterLogin); };
+  $("join-close").onclick = function () { $("join").close(); };
+  $("join-id").oninput = function () { say("join-error", ""); };
+  $("login-id").oninput = function () { say("login-error", ""); };
+  $("join-form").onsubmit = function (e) {
+    e.preventDefault();
+    var id = $("join-id").value.trim();
+    var bad = id === "" ? "아이디를 입력해 주세요."
+      : /[^a-z0-9]/.test(id) ? "영문 소문자와 숫자만 쓸 수 있습니다."
+      : id.length < 4 ? "4자 이상 입력해 주세요. 지금은 " + id.length + "자입니다."
+      : users.indexOf(id) !== -1 ? "이미 사용 중인 아이디입니다. 다른 아이디를 입력해 주세요." : "";
+    say("join-error", bad);
+    if (bad) { $("join-id").focus(); return; }
+    users.push(id);
+    try { localStorage.setItem("moyeo-users", JSON.stringify(users)); } catch (err) {}
+    $("join").close();
+    enter(id);
+  };
   $("login-top").onclick = function () { openLogin(null); };
   $("my-top").onclick = $("done-my").onclick = function () { location.hash = "my"; };
   $("my-login-go").onclick = function () { openLogin(drawMy); };
-  $("logout").onclick = function () { setLogin(false); home(); };
+  $("logout").onclick = function () { setLogin(""); home(); };
 
   // 마이페이지
   function spaceOf(b) { return SPACES.filter(function (s) { return s.id === b.id; })[0]; }
@@ -1160,8 +1232,9 @@
     $("my-body").hidden = !loggedIn;
     $("my-login").hidden = loggedIn;
     if (!loggedIn) return;
-    var next = bookings.filter(upcoming).sort(function (a, b) { return timeOf(a, a.start) - timeOf(b, b.start); });
-    var past = bookings.filter(function (b) { return !upcoming(b); }).sort(function (a, b) { return timeOf(b, b.start) - timeOf(a, a.start); });
+    var mine = bookings.filter(function (b) { return (b.user || "guest01") === USER_ID; });
+    var next = mine.filter(upcoming).sort(function (a, b) { return timeOf(a, a.start) - timeOf(b, b.start); });
+    var past = mine.filter(function (b) { return !upcoming(b); }).sort(function (a, b) { return timeOf(b, b.start) - timeOf(a, a.start); });
     $("my-body").innerHTML = "";
     section("다가오는 예약", next, "다가오는 예약이 없습니다.");
     section("지난 예약·취소한 예약", past, "지난 예약이 없습니다.");
@@ -1218,10 +1291,14 @@
   $("cancel-close").onclick = function () { $("cancel").close(); };
 
   $("login-close").onclick = function () { $("login").close(); };
-  $("login-go").onclick = function () {
-    setLogin(true);
+  $("login-form").onsubmit = function (e) {
+    e.preventDefault();
+    var id = $("login-id").value.trim();
+    var bad = id === "" ? "아이디를 입력해 주세요." : users.indexOf(id) === -1 ? "가입되지 않은 아이디입니다. 아이디를 확인하거나 회원가입을 해 주세요." : "";
+    say("login-error", bad);
+    if (bad) { $("login-id").focus(); return; }
     $("login").close();
-    if (afterLogin) afterLogin();
+    enter(id);
   };
   function infoRows(s) {
     return rowsHtml([
@@ -1241,7 +1318,7 @@
     $("confirm").close();
     $("done-rows").innerHTML = infoRows(space) + rowsHtml([["총액", won(cost(space).total)]]);
     showRefund("done-cancel", space);
-    bookings.push({ no: String(Date.now()).slice(-8), id: space.id, date: q.date, start: q.start, end: q.end, people: q.people, total: cost(space).total });
+    bookings.push({ no: String(Date.now()).slice(-8), user: USER_ID, id: space.id, date: q.date, start: q.start, end: q.end, people: q.people, total: cost(space).total });
     saveBookings();
     q.start = q.end = null;
     last = true;
@@ -1273,7 +1350,9 @@
   $("logo").onclick = $("done-home").onclick = home;
   $("back").onclick = function () { location.hash = ""; };
   window.addEventListener("hashchange", route);
-  try { setLogin(sessionStorage.getItem("moyeo-login") === "1"); } catch (e) {}
+  var saved = "";
+  try { saved = sessionStorage.getItem("moyeo-login") || ""; } catch (e) {}
+  setLogin(users.indexOf(saved) !== -1 ? saved : "");
   openPanel(false);
   route();
 </script>
